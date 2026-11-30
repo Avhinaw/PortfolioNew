@@ -4219,26 +4219,164 @@ body.ai-modal-open {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  background: rgba(1, 5, 7, 0.76);
-  backdrop-filter: blur(9px);
+  padding: clamp(0.65rem, 3vw, 1.5rem);
+  background:
+    radial-gradient(ellipse at 12% 78%, rgba(114, 55, 207, 0.26), transparent 38%),
+    radial-gradient(ellipse at 88% 36%, rgba(222, 61, 132, 0.22), transparent 40%),
+    radial-gradient(ellipse at 56% 110%, rgba(35, 155, 176, 0.16), transparent 42%),
+    rgba(2, 4, 9, 0.82);
+  backdrop-filter: blur(16px) saturate(125%);
   animation: workflow-backdrop-in 180ms ease both;
 }
 
 .workflow-dialog {
   position: relative;
-  width: min(100%, 42rem);
-  max-height: min(88vh, 48rem);
+  width: min(100%, 54rem);
+  max-height: min(90vh, 58rem);
   overflow-y: auto;
-  padding: clamp(1.25rem, 4vw, 2rem);
+  scroll-behavior: smooth;
+  padding: clamp(1rem, 3.5vw, 1.8rem);
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 42%),
-    color-mix(in srgb, var(--page-bg) 95%, #10211c);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: calc(var(--card-radius) * 1.2);
-  box-shadow: 0 28px 100px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(145deg, rgba(33, 34, 43, 0.84), rgba(15, 17, 25, 0.88) 58%, rgba(23, 19, 32, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 1.45rem;
+  box-shadow: 0 34px 120px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(28px) saturate(145%);
   animation: workflow-dialog-in 240ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.workflow-dialog::before {
+  position: absolute;
+  top: -9rem;
+  right: 0;
+  left: 0;
+  height: 19rem;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(105deg, transparent 12%, rgba(132, 67, 220, 0.18) 35%, rgba(226, 73, 139, 0.16) 58%, rgba(91, 166, 220, 0.12) 76%, transparent 92%);
+  filter: blur(45px);
+  opacity: 0.8;
+  transform: rotate(-7deg);
+  animation: workflow-dialog-glow 9s ease-in-out infinite alternate;
+}
+
+.workflow-dialog-commandbar,
+.workflow-dialog-nav,
+.workflow-dialog-header,
+.workflow-dialog-flow,
+.workflow-consent,
+.workflow-dialog-illustrations,
+.workflow-dialog-tools {
+  position: relative;
+  z-index: 1;
+}
+
+.workflow-dialog-commandbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.workflow-dialog-command-path {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.68);
+  background: rgba(5, 6, 11, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.85rem;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.055em;
+}
+
+.workflow-dialog-command-path > svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.workflow-dialog-command-path > span,
+.workflow-dialog-command-path > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-dialog-command-path > strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+}
+
+.workflow-dialog-command-divider {
+  opacity: 0.45;
+}
+
+.workflow-dialog-escape {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.52);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+}
+
+.workflow-dialog-escape kbd {
+  padding: 0.22rem 0.4rem;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.workflow-dialog-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.workflow-dialog-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.65rem;
+  color: rgba(255, 255, 255, 0.72);
+  font: inherit;
+  font-size: 0.67rem;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.workflow-dialog-nav button span {
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.57rem;
+}
+
+.workflow-dialog-nav button:hover,
+.workflow-dialog-nav button:focus-visible {
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  transform: translateY(-1px);
+}
+
+.workflow-dialog-nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .workflow-dialog-header {
@@ -4246,6 +4384,9 @@ body.ai-modal-open {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+  margin-top: 1.35rem;
+  padding: 0.25rem 0 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .workflow-dialog-header > div {
@@ -4256,11 +4397,12 @@ body.ai-modal-open {
   margin: 0.4rem 0 0.5rem;
   font-size: clamp(1.45rem, 5vw, 2rem);
   letter-spacing: -0.04em;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.42);
 }
 
 .workflow-dialog-header > div > p:last-child {
   margin: 0;
-  color: var(--muted-ink);
+  color: rgba(235, 236, 245, 0.68);
   font-size: 0.86rem;
   line-height: 1.6;
 }
@@ -4273,14 +4415,14 @@ body.ai-modal-open {
   place-items: center;
   color: var(--ink);
   cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
   transition: background 180ms ease, transform 180ms ease;
 }
 
 .workflow-dialog-close:hover {
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  background: rgba(255, 255, 255, 0.17);
   transform: rotate(90deg);
 }
 
@@ -4294,8 +4436,12 @@ body.ai-modal-open {
 .workflow-dialog-illustrations,
 .workflow-dialog-tools {
   margin-top: 1.5rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding: 1.1rem;
+  scroll-margin-top: 1rem;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 .workflow-consent-grid {
@@ -4305,20 +4451,25 @@ body.ai-modal-open {
 }
 
 .workflow-consent-branch {
-  padding: 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: 0.8rem;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  padding: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.045);
+  transition: transform 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+
+.workflow-consent-branch:hover {
+  transform: translateY(-2px);
 }
 
 .workflow-consent-branch.is-allowed {
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-color: rgba(123, 236, 181, 0.26);
+  background: linear-gradient(135deg, rgba(53, 186, 128, 0.12), rgba(255, 255, 255, 0.035));
 }
 
 .workflow-consent-branch.is-blocked {
-  border-color: color-mix(in srgb, #ff9a83 35%, transparent);
-  background: color-mix(in srgb, #ff9a83 6%, transparent);
+  border-color: rgba(255, 139, 158, 0.27);
+  background: linear-gradient(135deg, rgba(210, 70, 107, 0.13), rgba(255, 255, 255, 0.035));
 }
 
 .workflow-consent-branch strong {
@@ -4327,14 +4478,14 @@ body.ai-modal-open {
 
 .workflow-consent-branch p {
   margin: 0.4rem 0 0.65rem;
-  color: var(--muted-ink);
+  color: rgba(235, 236, 245, 0.7);
   font-size: 0.72rem;
   line-height: 1.5;
 }
 
 .workflow-consent-branch small {
   display: block;
-  color: var(--muted-ink);
+  color: rgba(235, 236, 245, 0.56);
   font-family: 'DM Mono', monospace;
   font-size: 0.59rem;
   line-height: 1.55;
@@ -4352,9 +4503,16 @@ body.ai-modal-open {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  background: #080d10;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: rgba(4, 6, 11, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.8rem;
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.workflow-illustration:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
 }
 
 .workflow-illustration img {
@@ -4387,7 +4545,7 @@ body.ai-modal-open {
 
 .workflow-illustration figcaption {
   padding: 0.6rem 0.7rem;
-  color: var(--muted-ink);
+  color: rgba(235, 236, 245, 0.66);
   font-size: 0.67rem;
   line-height: 1.4;
 }
@@ -4399,7 +4557,10 @@ body.ai-modal-open {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(1, 5, 7, 0.9);
+  background:
+    radial-gradient(ellipse at 18% 82%, rgba(114, 55, 207, 0.2), transparent 38%),
+    radial-gradient(ellipse at 82% 24%, rgba(222, 61, 132, 0.18), transparent 40%),
+    rgba(1, 3, 8, 0.9);
   backdrop-filter: blur(10px);
   animation: workflow-backdrop-in 180ms ease both;
 }
@@ -4462,19 +4623,31 @@ body.ai-modal-open {
 .workflow-step {
   position: relative;
   display: flex;
-  min-height: 4rem;
+  min-height: 3.5rem;
   align-items: flex-start;
   gap: 0.85rem;
+  margin-bottom: 0.45rem;
+  padding: 0.62rem 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.8rem;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.workflow-step:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  transform: translateX(3px);
 }
 
 .workflow-step:not(:last-child)::after {
   position: absolute;
-  top: 1.7rem;
-  bottom: 0.1rem;
-  left: 0.72rem;
+  top: 2rem;
+  bottom: -0.5rem;
+  left: 1.48rem;
   width: 1px;
   content: "";
-  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 12%, transparent));
+  background: linear-gradient(var(--accent), rgba(255, 255, 255, 0.04));
   transform-origin: top;
   animation: workflow-connector-grow 650ms ease-out both;
   animation-delay: calc(var(--step-index, 0) * 140ms);
@@ -4491,8 +4664,8 @@ body.ai-modal-open {
   color: var(--accent);
   font-family: 'DM Mono', monospace;
   font-size: 0.62rem;
-  background: color-mix(in srgb, var(--accent) 10%, var(--page-bg));
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 13%, #171521);
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   border-radius: 50%;
   animation: workflow-node-pulse 2.8s ease-out infinite;
   animation-delay: calc(300ms + var(--step-index, 0) * 260ms);
@@ -4510,7 +4683,7 @@ body.ai-modal-open {
 }
 
 .workflow-step-copy small {
-  color: var(--muted-ink);
+  color: rgba(235, 236, 245, 0.62);
   font-size: 0.76rem;
   line-height: 1.5;
 }
@@ -4523,12 +4696,19 @@ body.ai-modal-open {
 
 .workflow-tools span {
   padding: 0.4rem 0.65rem;
-  color: var(--muted-ink);
+  color: rgba(242, 242, 250, 0.78);
   font-family: 'DM Mono', monospace;
   font-size: 0.65rem;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.workflow-tools span:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
 }
 
 @keyframes workflow-card-in {
@@ -4561,6 +4741,11 @@ body.ai-modal-open {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes workflow-dialog-glow {
+  from { opacity: 0.45; transform: translateX(-3%) rotate(-7deg); }
+  to { opacity: 0.9; transform: translateX(3%) rotate(-3deg); }
+}
+
 @media (max-width: 900px) {
   .workflow-showcase-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4589,6 +4774,37 @@ body.ai-modal-open {
   .workflow-dialog {
     max-height: 92vh;
     border-radius: calc(var(--card-radius) * 0.9);
+  }
+
+  .workflow-dialog-command-path {
+    gap: 0.4rem;
+    padding: 0.6rem;
+    font-size: 0.56rem;
+  }
+
+  .workflow-dialog-escape {
+    font-size: 0;
+  }
+
+  .workflow-dialog-escape kbd {
+    font-size: 0.58rem;
+  }
+
+  .workflow-dialog-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+
+  .workflow-dialog-nav button {
+    flex: 0 0 auto;
+  }
+
+  .workflow-dialog-flow,
+  .workflow-consent,
+  .workflow-dialog-illustrations,
+  .workflow-dialog-tools {
+    padding: 0.85rem;
   }
 
   .workflow-consent-grid,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MdArrowForward, MdClose } from "react-icons/md";
+import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
 import consentTagsImage from "../assets/DND-tags.webp";
 
@@ -138,6 +138,10 @@ const WorkflowShowcase = () => {
     setZoomedImage(null);
   };
 
+  const scrollToSection = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+  };
+
   return (
     <section className="workflow-showcase" aria-labelledby="workflow-showcase-title">
       <div className="workflow-showcase-heading">
@@ -211,9 +215,38 @@ const WorkflowShowcase = () => {
             aria-describedby="workflow-dialog-description"
             aria-hidden={zoomedImage ? true : undefined}
           >
+            <div className="workflow-dialog-commandbar">
+              <div className="workflow-dialog-command-path">
+                <MdSearch aria-hidden="true" />
+                <span>WORKFLOW CONSOLE</span>
+                <span className="workflow-dialog-command-divider" aria-hidden="true">/</span>
+                <strong>{selectedWorkflow.category}</strong>
+              </div>
+              <span className="workflow-dialog-escape"><kbd>ESC</kbd> CLOSE</span>
+            </div>
+
+            <nav className="workflow-dialog-nav" aria-label="Workflow sections">
+              <button type="button" onClick={() => scrollToSection("workflow-dialog-sequence")}>
+                <span>01</span> Sequence
+              </button>
+              {selectedWorkflow.consentBranches && (
+                <button type="button" onClick={() => scrollToSection("workflow-dialog-consent")}>
+                  <span>02</span> Consent
+                </button>
+              )}
+              {selectedWorkflow.images && (
+                <button type="button" onClick={() => scrollToSection("workflow-dialog-illustrations")}>
+                  <span>{selectedWorkflow.consentBranches ? "03" : "02"}</span> Illustrations
+                </button>
+              )}
+              <button type="button" onClick={() => scrollToSection("workflow-dialog-tools")}>
+                <span>{selectedWorkflow.images ? "04" : selectedWorkflow.consentBranches ? "03" : "02"}</span> Tools
+              </button>
+            </nav>
+
             <div className="workflow-dialog-header">
               <div>
-                <p className="workflow-showcase-kicker">{selectedWorkflow.category}</p>
+                <p className="workflow-showcase-kicker">ACTIVE WORKFLOW</p>
                 <h2 id="workflow-dialog-title">{selectedWorkflow.title}</h2>
                 <p id="workflow-dialog-description">{selectedWorkflow.description}</p>
               </div>
@@ -228,7 +261,7 @@ const WorkflowShowcase = () => {
               </button>
             </div>
 
-            <div className="workflow-dialog-flow">
+            <div className="workflow-dialog-flow" id="workflow-dialog-sequence">
               <p className="workflow-dialog-label">WORKFLOW SEQUENCE</p>
               <ol className="workflow-steps">
                 {selectedWorkflow.steps.map((step, index) => (
@@ -248,7 +281,7 @@ const WorkflowShowcase = () => {
             </div>
 
             {selectedWorkflow.consentBranches && (
-              <div className="workflow-consent">
+              <div className="workflow-consent" id="workflow-dialog-consent">
                 <p className="workflow-dialog-label">CONSENT-BASED ROUTING</p>
                 <div className="workflow-consent-grid">
                   {selectedWorkflow.consentBranches.map((branch) => (
@@ -266,7 +299,7 @@ const WorkflowShowcase = () => {
             )}
 
             {selectedWorkflow.images && (
-              <div className="workflow-dialog-illustrations">
+              <div className="workflow-dialog-illustrations" id="workflow-dialog-illustrations">
                 <p className="workflow-dialog-label">WORKFLOW ILLUSTRATIONS</p>
                 <div className="workflow-illustration-grid">
                   {selectedWorkflow.images.map((image) => (
@@ -289,7 +322,7 @@ const WorkflowShowcase = () => {
               </div>
             )}
 
-            <div className="workflow-dialog-tools">
+            <div className="workflow-dialog-tools" id="workflow-dialog-tools">
               <p className="workflow-dialog-label">TOOLS IN THE FLOW</p>
               <div className="workflow-tools" aria-label="Workflow technologies">
                 {selectedWorkflow.tools.map((tool) => <span key={tool}>{tool}</span>)}
