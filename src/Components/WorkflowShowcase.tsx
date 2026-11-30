@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { MdArrowForward, MdClose, MdFolder } from "react-icons/md";
+import { MdArrowForward, MdClose } from "react-icons/md";
+import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
+import consentTagsImage from "../assets/DND-tags.webp";
+
+type WorkflowImage = {
+  src: string;
+  alt: string;
+  caption: string;
+  variant?: "wide" | "portrait";
+};
 
 type Workflow = {
   category: string;
@@ -7,6 +16,8 @@ type Workflow = {
   description: string;
   tools: string[];
   steps: Array<{ title: string; detail: string }>;
+  images?: WorkflowImage[];
+  consentBranches?: Array<{ title: string; detail: string; tags: string; allowed: boolean }>;
 };
 
 const workflows: Workflow[] = [
@@ -33,28 +44,66 @@ const workflows: Workflow[] = [
     ],
   },
   {
-    category: "INTEGRATION",
-    title: "From event to action",
-    description: "Connect product events to the tools that need to respond.",
-    tools: ["Webhook", "n8n", "API"],
+    category: "CLINIKO + GOHIGHLEVEL",
+    title: "Patient sync & consent routing",
+    description: "Sync Cliniko patients to GoHighLevel and respect each contact’s marketing consent.",
+    tools: ["Cliniko", "n8n", "GoHighLevel", "Email DND", "SMS DND"],
     steps: [
-      { title: "Listen", detail: "Receive a product or form event" },
-      { title: "Transform", detail: "Validate and enrich the payload" },
-      { title: "Deliver", detail: "Send useful data to the next service" },
+      { title: "Get patient updates", detail: "Fetch new and changed patient records from Cliniko." },
+      { title: "Create or update in GHL", detail: "Normalize patient details and upsert the matching GoHighLevel contact." },
+      { title: "Check marketing consent", detail: "Route the contact using their current email marketing consent." },
+    ],
+    consentBranches: [
+      {
+        title: "Email marketing consent given",
+        detail: "Allow marketing email by turning off Email DND. Change SMS DND only when separate SMS consent allows it.",
+        tags: "Add: accepted_email_marketing · Remove: email opt-out · Check SMS consent separately",
+        allowed: true,
+      },
+      {
+        title: "Email marketing consent not given",
+        detail: "Turn on Email DND and do not send marketing email. Keep SMS DND on unless separately subscribed.",
+        tags: "Add: email opt-out · Remove: accepted_email_marketing · Check SMS consent separately",
+        allowed: false,
+      },
+    ],
+    images: [
+      {
+        src: clinikoSyncImage,
+        alt: "n8n workflow fetching and preparing Cliniko patient records, then creating or updating contacts in GoHighLevel.",
+        caption: "Cliniko patient updates synced into GoHighLevel",
+        variant: "wide",
+      },
+      {
+        src: consentTagsImage,
+        alt: "GoHighLevel automation checking email marketing consent and adding or removing tags based on the consent value.",
+        caption: "GoHighLevel consent check and tag updates",
+        variant: "portrait",
+      },
     ],
   },
 ];
 
 const WorkflowShowcase = () => {
   const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<WorkflowImage | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const imageCloseButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const zoomedImageRef = useRef<WorkflowImage | null>(null);
 
   useEffect(() => {
     if (!selectedWorkflow) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedWorkflow(null);
+      if (event.key !== "Escape") return;
+      if (zoomedImageRef.current) {
+        zoomedImageRef.current = null;
+        setZoomedImage(null);
+      } else {
+        setSelectedWorkflow(null);
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -67,9 +116,26 @@ const WorkflowShowcase = () => {
     };
   }, [selectedWorkflow]);
 
+  useEffect(() => {
+    if (!zoomedImage) return;
+    imageCloseButtonRef.current?.focus();
+    return () => imageTriggerRef.current?.focus();
+  }, [zoomedImage]);
+
   const openWorkflow = (workflow: Workflow, trigger: HTMLElement) => {
     triggerRef.current = trigger;
     setSelectedWorkflow(workflow);
+  };
+
+  const openImageViewer = (image: WorkflowImage, trigger: HTMLButtonElement) => {
+    imageTriggerRef.current = trigger;
+    zoomedImageRef.current = image;
+    setZoomedImage(image);
+  };
+
+  const closeImageViewer = () => {
+    zoomedImageRef.current = null;
+    setZoomedImage(null);
   };
 
   return (
@@ -99,13 +165,26 @@ const WorkflowShowcase = () => {
             onClick={(event) => openWorkflow(workflow, event.currentTarget)}
             style={{ "--workflow-index": index } as React.CSSProperties}
           >
-            <span className="workflow-folder-topline">
-              <span>{workflow.category}</span>
-              <span>0{index + 1}</span>
-            </span>
-            <span className="workflow-folder-art" aria-hidden="true">
-              <MdFolder />
-              <span>{workflow.steps.length} STEPS</span>
+            <span className="workflow-folder-stack" aria-hidden="true">
+              <span className="workflow-folder-sheet workflow-folder-sheet-back">
+                <span>WORKFLOW 0{index + 1}</span>
+              </span>
+              <span className="workflow-folder-sheet workflow-folder-sheet-middle">
+                <span>{workflow.category}</span>
+              </span>
+              <span className="workflow-folder-sheet workflow-folder-sheet-front">
+                <span className="workflow-folder-grip" />
+                <span className="workflow-folder-preview-title">Workflow preview</span>
+                <span className="workflow-folder-preview-steps">
+                  {workflow.steps.map((step, stepIndex) => (
+                    <span className="workflow-folder-preview-step" key={step.title}>
+                      <span>{stepIndex + 1}</span>
+                      <strong>{step.title}</strong>
+                      <i />
+                    </span>
+                  ))}
+                </span>
+              </span>
             </span>
             <span className="workflow-folder-name">{workflow.title}</span>
             <span className="workflow-folder-description">{workflow.description}</span>
@@ -127,9 +206,10 @@ const WorkflowShowcase = () => {
           <section
             className="workflow-dialog"
             role="dialog"
-            aria-modal="true"
+            aria-modal={zoomedImage ? undefined : true}
             aria-labelledby="workflow-dialog-title"
             aria-describedby="workflow-dialog-description"
+            aria-hidden={zoomedImage ? true : undefined}
           >
             <div className="workflow-dialog-header">
               <div>
@@ -167,12 +247,83 @@ const WorkflowShowcase = () => {
               </ol>
             </div>
 
+            {selectedWorkflow.consentBranches && (
+              <div className="workflow-consent">
+                <p className="workflow-dialog-label">CONSENT-BASED ROUTING</p>
+                <div className="workflow-consent-grid">
+                  {selectedWorkflow.consentBranches.map((branch) => (
+                    <article
+                      className={`workflow-consent-branch ${branch.allowed ? "is-allowed" : "is-blocked"}`}
+                      key={branch.title}
+                    >
+                      <strong>{branch.title}</strong>
+                      <p>{branch.detail}</p>
+                      <small>{branch.tags}</small>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedWorkflow.images && (
+              <div className="workflow-dialog-illustrations">
+                <p className="workflow-dialog-label">WORKFLOW ILLUSTRATIONS</p>
+                <div className="workflow-illustration-grid">
+                  {selectedWorkflow.images.map((image) => (
+                    <figure
+                      className={`workflow-illustration ${image.variant === "wide" ? "is-wide" : "is-portrait"}`}
+                      key={image.src}
+                    >
+                      <button
+                        className="workflow-illustration-trigger"
+                        type="button"
+                        aria-label={`View larger image: ${image.caption}`}
+                        onClick={(event) => openImageViewer(image, event.currentTarget)}
+                      >
+                        <img src={image.src} alt={image.alt} />
+                      </button>
+                      <figcaption>{image.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="workflow-dialog-tools">
               <p className="workflow-dialog-label">TOOLS IN THE FLOW</p>
               <div className="workflow-tools" aria-label="Workflow technologies">
                 {selectedWorkflow.tools.map((tool) => <span key={tool}>{tool}</span>)}
               </div>
             </div>
+          </section>
+        </div>
+      )}
+
+      {zoomedImage && (
+        <div
+          className="workflow-image-viewer-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeImageViewer();
+          }}
+        >
+          <section
+            className="workflow-image-viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="workflow-image-viewer-caption"
+          >
+            <button
+              ref={imageCloseButtonRef}
+              className="workflow-dialog-close workflow-image-viewer-close"
+              type="button"
+              aria-label="Close enlarged image"
+              onClick={closeImageViewer}
+            >
+              <MdClose aria-hidden="true" />
+            </button>
+            <img src={zoomedImage.src} alt={zoomedImage.alt} />
+            <p id="workflow-image-viewer-caption">{zoomedImage.caption}</p>
           </section>
         </div>
       )}
