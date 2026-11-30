@@ -171,10 +171,10 @@ const WorkflowShowcase = () => {
           >
             <span className="workflow-folder-stack" aria-hidden="true">
               <span className="workflow-folder-sheet workflow-folder-sheet-back">
-                <span>WORKFLOW 0{index + 1}</span>
+                <span>{workflow.category}</span>
               </span>
               <span className="workflow-folder-sheet workflow-folder-sheet-middle">
-                <span>{workflow.category}</span>
+                <span>WORKFLOW 0{index + 1}</span>
               </span>
               <span className="workflow-folder-sheet workflow-folder-sheet-front">
                 <span className="workflow-folder-grip" />
