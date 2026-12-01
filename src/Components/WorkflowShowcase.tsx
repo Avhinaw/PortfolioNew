@@ -46,12 +46,13 @@ const workflows: Workflow[] = [
   {
     category: "CLINIKO + GOHIGHLEVEL",
     title: "Patient sync & consent routing",
-    description: "Sync Cliniko patients to GoHighLevel and respect each contact’s marketing consent.",
+    description: "Scheduled Cliniko patient updates are deduplicated and enriched before GoHighLevel contacts are created or updated, with consent handled by a separate tag workflow.",
     tools: ["Cliniko", "n8n", "GoHighLevel", "Email DND", "SMS DND"],
     steps: [
-      { title: "Get patient updates", detail: "Fetch new and changed patient records from Cliniko." },
-      { title: "Create or update in GHL", detail: "Normalize patient details and upsert the matching GoHighLevel contact." },
-      { title: "Check marketing consent", detail: "Route the contact using their current email marketing consent." },
+      { title: "Schedule & fetch updates", detail: "A schedule trigger runs two Cliniko patient queries, then splits their results for processing." },
+      { title: "Merge & deduplicate", detail: "Append both result sets, remove duplicate patients, and prepare a consistent patient record." },
+      { title: "Enrich patient details", detail: "Add clinic and latest-practitioner details, then count completed appointments and capture the last-seen location." },
+      { title: "Match & sync contacts", detail: "Filter patients without a GoHighLevel identifier, then create or update the matching contact." },
     ],
     consentBranches: [
       {
@@ -70,8 +71,8 @@ const workflows: Workflow[] = [
     images: [
       {
         src: clinikoSyncImage,
-        alt: "n8n workflow fetching and preparing Cliniko patient records, then creating or updating contacts in GoHighLevel.",
-        caption: "Cliniko patient updates synced into GoHighLevel",
+        alt: "Scheduled n8n workflow fetching Cliniko patient records, merging and deduplicating results, enriching them with clinic, practitioner and appointment data, then creating or updating GoHighLevel contacts.",
+        caption: "Scheduled Cliniko sync with deduplication, patient enrichment and GoHighLevel contact updates",
         variant: "wide",
       },
       {
@@ -171,10 +172,30 @@ const WorkflowShowcase = () => {
           >
             <span className="workflow-folder-stack" aria-hidden="true">
               <span className="workflow-folder-sheet workflow-folder-sheet-back">
-                <span>{workflow.category}</span>
+                <span className="workflow-folder-sheet-summary">
+                  <small>WORKFLOW TYPE</small>
+                  <strong>{workflow.title}</strong>
+                  <em>{workflow.description}</em>
+                  <span className="workflow-folder-sheet-steps">
+                    {workflow.steps.map((step, stepIndex) => (
+                      <span key={step.title}>
+                        <b>0{stepIndex + 1}</b>
+                        {step.title}
+                      </span>
+                    ))}
+                  </span>
+                </span>
               </span>
               <span className="workflow-folder-sheet workflow-folder-sheet-middle">
-                <span>WORKFLOW 0{index + 1}</span>
+                <span className="workflow-folder-sheet-summary">
+                  <small>WORKFLOW 0{index + 1}</small>
+                  <strong>{workflow.steps.length} connected steps</strong>
+                  <em>{workflow.tools.slice(0, 3).join("  ·  ")}</em>
+                  <span className="workflow-folder-sheet-meta">
+                    <span><b>STATUS</b> READY</span>
+                    <span><b>FLOW</b> ACTIVE</span>
+                  </span>
+                </span>
               </span>
               <span className="workflow-folder-sheet workflow-folder-sheet-front">
                 <span className="workflow-folder-grip" />

@@ -4038,20 +4038,101 @@ body.ai-modal-open {
   border-radius: 1.8rem 1.8rem 1rem 1rem;
 }
 
-.workflow-folder-sheet-back > span,
-.workflow-folder-sheet-middle > span {
-  display: block;
-  padding: 1rem 0.75rem 0;
+.workflow-folder-sheet-summary {
+  display: grid;
+  gap: 0.42rem;
+  padding: 1rem 1rem 0;
   overflow: hidden;
-  font-size: clamp(0.64rem, 1vw, 0.8rem);
-  font-weight: 600;
-  letter-spacing: 0.025em;
   text-align: center;
+}
+
+.workflow-folder-sheet-summary small,
+.workflow-folder-sheet-summary strong,
+.workflow-folder-sheet-summary em {
+  display: block;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.workflow-folder-sheet-back > span {
+.workflow-folder-sheet-summary small {
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.72;
+}
+
+.workflow-folder-sheet-summary strong {
+  font-size: clamp(0.68rem, 1vw, 0.85rem);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+.workflow-folder-sheet-summary em {
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.88;
+}
+
+.workflow-folder-sheet-steps {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.18rem;
+}
+
+.workflow-folder-sheet-steps > span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.28rem 0.45rem;
+  overflow: hidden;
+  font-size: 0.59rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.45rem;
+}
+
+.workflow-folder-sheet-steps b {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.53rem;
+  letter-spacing: 0.08em;
+}
+
+.workflow-folder-sheet-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.workflow-folder-sheet-meta > span {
+  display: grid;
+  gap: 0.14rem;
+  padding: 0.38rem 0.2rem;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.5rem;
+}
+
+.workflow-folder-sheet-meta b {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.48rem;
+  letter-spacing: 0.1em;
+}
+
+.workflow-folder-sheet-back .workflow-folder-sheet-summary {
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
 }
 
@@ -4068,7 +4149,7 @@ body.ai-modal-open {
   transition-delay: 35ms;
 }
 
-.workflow-folder-sheet-middle > span {
+.workflow-folder-sheet-middle .workflow-folder-sheet-summary {
   padding-top: 1.05rem;
 }
 
