@@ -4007,7 +4007,8 @@ body.ai-modal-open {
   position: relative;
   display: block;
   height: 17.25rem;
-  margin-bottom: 0.25rem;
+  /* Keep the workflow title clear of sheets as they cycle upward. */
+  margin-bottom: 3.2rem;
   isolation: isolate;
   perspective: 50rem;
   pointer-events: none;

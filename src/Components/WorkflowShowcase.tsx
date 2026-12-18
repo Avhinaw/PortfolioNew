@@ -22,14 +22,15 @@ type Workflow = {
 
 const workflows: Workflow[] = [
   {
-    category: "LEAD AUTOMATION",
-    title: "From inquiry to follow-up",
-    description: "A clear handoff that keeps every new lead moving.",
-    tools: ["Forms", "GoHighLevel", "Email"],
+    category: "APK Build Automation",
+    title: "Implemented CI/CD Pipeline for Android APK Build Automation",
+    description: "This workflow automates the process of building Android APKs using GitHub Actions, Docker, and the Android SDK. It streamlines the build process, ensuring that APKs are compiled and deployed efficiently.",
+    tools: ["GitHub Actions", "Docker", "Android SDK", "Gradle"],
     steps: [
-      { title: "Capture", detail: "A visitor submits an inquiry" },
-      { title: "Qualify", detail: "Route and tag the right contact" },
-      { title: "Follow up", detail: "Send a timely, personal response" },
+      { title: "Trigger", detail: "A User submits request for apk build via site" },
+      { title: "Compile", detail: "Started react-native build process" },
+      { title: "Deploy", detail: "Deploy the built APK to the target platform" },
+      { title: "Notify and Download", detail: "Send notification to user with download link" },
     ],
   },
   {
