@@ -14,7 +14,7 @@ const Project = [
         description: 'Mobile app builder',
         image: dhoopBuilder,
         github: 'https://github.com/Avhinaw/Dhoop',
-        site: 'https://dhoopBuilder.netlify.app/'
+        site: 'https://dhoop.avhinaaw.workers.dev/'
     },
     {
         title: 'Ghost Protocolo',
