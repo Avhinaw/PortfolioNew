@@ -62,16 +62,6 @@ a {
   transition: color 320ms ease, background 320ms ease;
 }
 
-.portfolio-shell::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  opacity: 0;
-  transition: opacity 320ms ease;
-}
-
 .portfolio-shell h1,
 .portfolio-shell h2,
 .portfolio-shell h3,
@@ -249,11 +239,6 @@ a {
   --image-filter: brightness(42%) saturate(0.9);
 }
 
-.portfolio-shell[data-style='glassmorphism']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 10% 5%, rgba(64, 160, 196, 0.25), transparent 30%), radial-gradient(circle at 88% 20%, rgba(91, 218, 167, 0.16), transparent 25%);
-}
-
 .portfolio-shell[data-style='glassmorphism'] .project-box,
 .portfolio-shell[data-style='glassmorphism'] > div:first-child > div:nth-child(1) > div {
   backdrop-filter: blur(18px);
@@ -329,11 +314,6 @@ a {
   --display-font: 'Space Grotesk', sans-serif;
 }
 
-.portfolio-shell[data-style='bento']::before {
-  opacity: 1;
-  background: linear-gradient(135deg, rgba(184, 255, 106, 0.08), transparent 38%), radial-gradient(circle at 80% 10%, rgba(85, 145, 255, 0.16), transparent 25%);
-}
-
 .portfolio-shell[data-style='bento'] .project-box {
   box-shadow: var(--card-shadow);
   width: clamp(240px, 24vw, 360px) !important;
@@ -368,11 +348,6 @@ a {
   --display-font: 'Space Grotesk', sans-serif;
 }
 
-.portfolio-shell[data-style='swiss']::before {
-  opacity: 1;
-  background: linear-gradient(90deg, transparent 0 14%, rgba(255, 91, 82, 0.08) 14% 14.3%, transparent 14.3% 100%);
-}
-
 .portfolio-shell[data-style='swiss'] .project-box,
 .portfolio-shell[data-style='swiss'] > div:first-child > div:nth-child(1) > div,
 .portfolio-shell[data-style='swiss'] .theme-style-trigger,
@@ -399,12 +374,6 @@ a {
   --display-font: 'Space Grotesk', sans-serif;
 }
 
-.portfolio-shell[data-style='liquidism']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 12% 15%, rgba(255, 84, 193, 0.3), transparent 28%), radial-gradient(circle at 84% 10%, rgba(76, 120, 255, 0.32), transparent 30%), radial-gradient(circle at 55% 90%, rgba(57, 247, 216, 0.13), transparent 30%);
-  filter: blur(12px);
-}
-
 .portfolio-shell[data-style='liquidism'] .project-box,
 .portfolio-shell[data-style='liquidism'] > div:first-child > div:nth-child(1) > div {
   backdrop-filter: blur(24px) saturate(1.3);
@@ -429,21 +398,6 @@ a {
   --display-font: 'Inter', sans-serif;
 }
 
-.portfolio-shell[data-style='appleglass']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 8% 8%, rgba(255, 255, 255, 0.86), transparent 28%), radial-gradient(circle at 92% 12%, rgba(166, 210, 255, 0.72), transparent 30%), radial-gradient(circle at 48% 88%, rgba(205, 184, 255, 0.6), transparent 32%), linear-gradient(135deg, #eaf3fa, #cdd8e8 48%, #e3dff5);
-  filter: blur(18px);
-}
-
-.portfolio-shell[data-style='appleglass']::after {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.3), transparent 38%, rgba(255, 255, 255, 0.18));
-}
-
 .portfolio-shell[data-style='appleglass'] .project-box,
 .portfolio-shell[data-style='appleglass'] > div:first-child > div:nth-child(1) > div,
 .portfolio-shell[data-style='appleglass'] .style-gallery,
@@ -460,7 +414,7 @@ a {
 
 .portfolio-shell[data-style='appleglass'] .theme-style-trigger {
   color: #26384a;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(188, 216, 241, 0.62));
+  background: rgba(255, 255, 255, 0.78);
   box-shadow: 0 14px 32px rgba(68, 93, 119, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
@@ -486,11 +440,6 @@ a {
   --display-font: 'Space Grotesk', sans-serif;
 }
 
-.portfolio-shell[data-style='cyberpunk']::before {
-  opacity: 1;
-  background: linear-gradient(115deg, rgba(255, 43, 214, 0.17), transparent 35%), repeating-linear-gradient(90deg, transparent 0 5rem, rgba(0, 229, 255, 0.05) 5rem 5.1rem);
-}
-
 .portfolio-shell[data-style='cyberpunk'] .project-box,
 .portfolio-shell[data-style='cyberpunk'] .style-gallery {
   box-shadow: var(--card-shadow);
@@ -509,21 +458,6 @@ a {
   --card-radius: 0.35rem;
   --image-filter: brightness(38%) saturate(1.35) contrast(1.12) hue-rotate(150deg);
   --display-font: 'Space Grotesk', sans-serif;
-}
-.portfolio-shell[data-style='gone']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 78% 8%, rgba(0, 229, 255, 0.22), transparent 25%), radial-gradient(circle at 12% 50%, rgba(255, 49, 90, 0.12), transparent 28%), repeating-linear-gradient(0deg, transparent 0 3.2rem, rgba(0, 229, 255, 0.045) 3.25rem 3.3rem);
-}
-.portfolio-shell[data-style='gone']::after {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  opacity: 0.32;
-  background: linear-gradient(90deg, transparent 49.8%, rgba(0, 229, 255, 0.22) 50%, transparent 50.2%);
-  background-size: 7rem 100%;
-  mix-blend-mode: screen;
 }
 .portfolio-shell[data-style='gone'] h1::before {
   content: 'G.ONE // ';
@@ -549,7 +483,7 @@ a {
 }
 .portfolio-shell[data-style='gone'] .theme-style-trigger {
   color: #031019;
-  background: linear-gradient(135deg, #00e5ff, #ff315a);
+  background: var(--accent);
   box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15), 0 0 26px rgba(255, 49, 90, 0.3);
 }
 
@@ -565,11 +499,6 @@ a {
   --card-radius: 0.25rem;
   --image-filter: brightness(34%) saturate(0.65) sepia(0.25);
   --display-font: 'DM Mono', monospace;
-}
-
-.portfolio-shell[data-style='terminal']::before {
-  opacity: 1;
-  background: repeating-linear-gradient(0deg, rgba(184, 255, 106, 0.035) 0 1px, transparent 1px 4px);
 }
 
 .portfolio-shell[data-style='terminal'] h1::before {
@@ -596,11 +525,6 @@ a {
   --display-font: 'Georgia', serif;
 }
 
-.portfolio-shell[data-style='sunset']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 82% 8%, rgba(255, 179, 107, 0.25), transparent 25%), linear-gradient(160deg, rgba(110, 49, 85, 0.35), transparent 50%);
-}
-
 .portfolio-shell[data-style='sunset'] .project-box,
 .portfolio-shell[data-style='sunset'] .style-gallery {
   box-shadow: 12px 16px 0 rgba(255, 179, 107, 0.12), var(--card-shadow);
@@ -617,12 +541,6 @@ a {
   --card-shadow: 0 25px 75px rgba(42, 206, 163, 0.2);
   --card-radius: 2rem;
   --image-filter: brightness(45%) saturate(1.1) hue-rotate(12deg);
-}
-
-.portfolio-shell[data-style='aurora']::before {
-  opacity: 1;
-  background: radial-gradient(ellipse at 0% 0%, rgba(166, 255, 203, 0.24), transparent 36%), radial-gradient(ellipse at 100% 15%, rgba(99, 91, 255, 0.26), transparent 30%), radial-gradient(ellipse at 55% 100%, rgba(69, 235, 218, 0.12), transparent 34%);
-  filter: blur(18px);
 }
 
 .portfolio-shell[data-style='aurora'] .project-box,
@@ -645,11 +563,6 @@ a {
   --display-font: 'Arial', sans-serif;
 }
 
-.portfolio-shell[data-style='mono']::before {
-  opacity: 1;
-  background: linear-gradient(90deg, transparent 0 20%, rgba(255, 255, 255, 0.06) 20% 20.2%, transparent 20.2% 100%);
-}
-
 .portfolio-shell[data-style='mono'] .project-box,
 .portfolio-shell[data-style='mono'] .style-gallery {
   box-shadow: var(--card-shadow);
@@ -667,11 +580,6 @@ a {
   --card-radius: 1rem;
   --image-filter: brightness(48%) saturate(1.8) contrast(1.05);
   --display-font: 'Space Grotesk', sans-serif;
-}
-
-.portfolio-shell[data-style='pop']::before {
-  opacity: 1;
-  background: radial-gradient(circle at 12% 12%, rgba(244, 255, 59, 0.22), transparent 18%), radial-gradient(circle at 90% 30%, rgba(255, 79, 179, 0.25), transparent 25%);
 }
 
 .portfolio-shell[data-style='pop'] .project-box,
@@ -1575,26 +1483,6 @@ body.todo-modal-open {
   }
 }
 
-.loading-screen::before,
-.loading-screen::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-}
-
-.loading-screen::before {
-  z-index: -2;
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 34%), radial-gradient(circle at 50% 50%, transparent 0 22%, color-mix(in srgb, var(--accent) 12%, transparent) 22.2% 22.5%, transparent 22.8%);
-}
-
-.loading-screen::after {
-  z-index: -1;
-  background: linear-gradient(120deg, transparent 0 45%, color-mix(in srgb, var(--accent) 7%, transparent) 50%, transparent 55%);
-  transform: translateX(-100%);
-  animation: loading-sheen 1.6s ease-in-out infinite;
-}
-
 .loading-screen-orbit {
   position: absolute;
   width: min(66vw, 34rem);
@@ -1829,14 +1717,6 @@ html.has-web-cursor * {
   box-shadow: var(--card-shadow);
 }
 
-.spidey-tracker::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  background: radial-gradient(circle at 76% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 32%), linear-gradient(125deg, transparent 0 55%, color-mix(in srgb, var(--accent) 5%, transparent) 55% 55.3%, transparent 55.3%);
-}
-
 .spidey-tracker-heading,
 .spidey-tracker-layout,
 .spidey-tracker-footer {
@@ -1904,7 +1784,7 @@ html.has-web-cursor * {
   position: relative;
   min-height: 25rem;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 28%), color-mix(in srgb, var(--page-bg) 78%, var(--card-bg));
+  background: color-mix(in srgb, var(--page-bg) 78%, var(--card-bg));
   border-radius: max(0.8rem, calc(var(--card-radius) * 0.6));
 }
 
@@ -2373,7 +2253,7 @@ html.has-web-cursor * {
   min-height: min(54vw, 20rem);
   margin: 0 1.25rem;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 25%), color-mix(in srgb, var(--page-bg) 88%, #02040a);
+  background: color-mix(in srgb, var(--page-bg) 88%, #02040a);
   border-radius: max(0.8rem, calc(var(--card-radius) * 0.65));
 }
 
@@ -3207,9 +3087,7 @@ body.ai-modal-open {
 }
 .game-arena {
   min-height: min(58vw, 25rem);
-  background:
-    radial-gradient(circle at 50% 15%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 24%),
-    linear-gradient(180deg, color-mix(in srgb, var(--page-bg) 76%, #0e2634), var(--page-bg));
+  background: color-mix(in srgb, var(--page-bg) 86%, #0e2634);
 }
 .game-cityline {
   position: absolute;
@@ -3222,13 +3100,13 @@ body.ai-modal-open {
   justify-content: space-around;
   opacity: 0.42;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 8%, transparent));
+  background: transparent;
 }
 .game-cityline i {
   display: block;
   width: 13%;
   height: 42%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
   border-bottom: 0;
 }
@@ -3388,7 +3266,7 @@ body.ai-modal-open {
   place-items: start center;
   box-sizing: border-box;
   padding-top: 4.8rem;
-  background: radial-gradient(circle at 50% 10%, color-mix(in srgb, var(--accent) 14%, var(--page-bg)) 0%, color-mix(in srgb, var(--page-bg) 96%, black) 52%, color-mix(in srgb, var(--page-bg) 99%, black));
+  background: color-mix(in srgb, var(--page-bg) 92%, black);
   backdrop-filter: blur(8px);
   animation: app-wheel-backdrop-in 180ms ease both;
 }
@@ -3728,9 +3606,8 @@ body.ai-modal-open {
   background-color: color-mix(in srgb, var(--page-bg) 88%, var(--card-bg));
   background-image:
     linear-gradient(var(--pixel-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--pixel-grid) 1px, transparent 1px),
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 34%);
-  background-size: 1rem 1rem, 1rem 1rem, auto;
+    linear-gradient(90deg, var(--pixel-grid) 1px, transparent 1px);
+  background-size: 1rem 1rem, 1rem 1rem;
 }
 
 .spidey-tracker--pixel .spidey-map-grid {
@@ -3876,9 +3753,7 @@ body.ai-modal-open {
   padding: clamp(1.1rem, 3vw, 2rem);
   overflow: hidden;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 38%),
-    color-mix(in srgb, var(--card-bg) 76%, var(--page-bg));
+  background: color-mix(in srgb, var(--card-bg) 76%, var(--page-bg));
   border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
@@ -4307,11 +4182,7 @@ body.ai-modal-open {
   display: grid;
   place-items: center;
   padding: clamp(0.65rem, 3vw, 1.5rem);
-  background:
-    radial-gradient(ellipse at 12% 78%, rgba(114, 55, 207, 0.26), transparent 38%),
-    radial-gradient(ellipse at 88% 36%, rgba(222, 61, 132, 0.22), transparent 40%),
-    radial-gradient(ellipse at 56% 110%, rgba(35, 155, 176, 0.16), transparent 42%),
-    rgba(2, 4, 9, 0.82);
+  background: rgba(2, 4, 9, 0.84);
   backdrop-filter: blur(16px) saturate(125%);
   animation: workflow-backdrop-in 180ms ease both;
 }
@@ -4324,27 +4195,12 @@ body.ai-modal-open {
   scroll-behavior: smooth;
   padding: clamp(1rem, 3.5vw, 1.8rem);
   color: var(--ink);
-  background: linear-gradient(145deg, rgba(33, 34, 43, 0.84), rgba(15, 17, 25, 0.88) 58%, rgba(23, 19, 32, 0.9));
+  background: rgba(19, 21, 30, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.17);
   border-radius: 1.45rem;
   box-shadow: 0 34px 120px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(28px) saturate(145%);
   animation: workflow-dialog-in 240ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
-}
-
-.workflow-dialog::before {
-  position: absolute;
-  top: -9rem;
-  right: 0;
-  left: 0;
-  height: 19rem;
-  pointer-events: none;
-  content: "";
-  background: linear-gradient(105deg, transparent 12%, rgba(132, 67, 220, 0.18) 35%, rgba(226, 73, 139, 0.16) 58%, rgba(91, 166, 220, 0.12) 76%, transparent 92%);
-  filter: blur(45px);
-  opacity: 0.8;
-  transform: rotate(-7deg);
-  animation: workflow-dialog-glow 9s ease-in-out infinite alternate;
 }
 
 .workflow-dialog-commandbar,
@@ -4551,12 +4407,12 @@ body.ai-modal-open {
 
 .workflow-consent-branch.is-allowed {
   border-color: rgba(123, 236, 181, 0.26);
-  background: linear-gradient(135deg, rgba(53, 186, 128, 0.12), rgba(255, 255, 255, 0.035));
+  background: rgba(53, 186, 128, 0.1);
 }
 
 .workflow-consent-branch.is-blocked {
   border-color: rgba(255, 139, 158, 0.27);
-  background: linear-gradient(135deg, rgba(210, 70, 107, 0.13), rgba(255, 255, 255, 0.035));
+  background: rgba(210, 70, 107, 0.11);
 }
 
 .workflow-consent-branch strong {
@@ -4644,10 +4500,7 @@ body.ai-modal-open {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background:
-    radial-gradient(ellipse at 18% 82%, rgba(114, 55, 207, 0.2), transparent 38%),
-    radial-gradient(ellipse at 82% 24%, rgba(222, 61, 132, 0.18), transparent 40%),
-    rgba(1, 3, 8, 0.9);
+  background: rgba(1, 3, 8, 0.9);
   backdrop-filter: blur(10px);
   animation: workflow-backdrop-in 180ms ease both;
 }
