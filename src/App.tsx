@@ -24,6 +24,7 @@ import sampleMusic from "./assets/sample-portfolio-music.mp3";
 import {
   defaultThemeStyle,
   getRandomThemeStyle,
+  getThemeStyleLabel,
   type ThemeStyleId,
 } from "./data/ThemeStyle";
 import type { FeatureSuggestionId } from "./data/FeatureSuggestion";
@@ -73,7 +74,10 @@ const PortfolioApp = () => {
     return (savedStyle as ThemeStyleId | null) ?? defaultThemeStyle;
   });
   const [isThemeAnimating, setIsThemeAnimating] = useState(false);
+  const [themeToast, setThemeToast] = useState<string | null>(null);
   const themeAnimationTimeoutRef = useRef<number | undefined>(undefined);
+  const themeToastTimeoutRef = useRef<number | undefined>(undefined);
+  const scrollProgressRef = useRef<HTMLDivElement>(null);
   const [disableLeft, setDisableLeft] = useState(true);
   const [disableRight, setDisableRight] = useState(false);
 
@@ -178,7 +182,63 @@ const PortfolioApp = () => {
       if (themeAnimationTimeoutRef.current) {
         window.clearTimeout(themeAnimationTimeoutRef.current);
       }
+      if (themeToastTimeoutRef.current) {
+        window.clearTimeout(themeToastTimeoutRef.current);
+      }
     };
+  }, []);
+
+  useEffect(() => {
+    const progressEl = scrollProgressRef.current;
+    if (!progressEl) return;
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      progressEl.style.transform = `scaleX(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(".reveal-section"));
+    if (!targets.length) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -256,6 +316,13 @@ const PortfolioApp = () => {
     void playSpiderClickSound();
     setIsThemeAnimating(true);
     setThemeStyle(nextStyle);
+    setThemeToast(`SUIT // ${getThemeStyleLabel(nextStyle).toUpperCase()}`);
+    if (themeToastTimeoutRef.current) {
+      window.clearTimeout(themeToastTimeoutRef.current);
+    }
+    themeToastTimeoutRef.current = window.setTimeout(() => {
+      setThemeToast(null);
+    }, 1700);
     themeAnimationTimeoutRef.current = window.setTimeout(() => {
       setIsThemeAnimating(false);
     }, 900);
@@ -284,143 +351,165 @@ const PortfolioApp = () => {
   return (
     <>
       <main
-      data-style={themeStyle}
-      data-feature-mode={isFocusMode ? "focus" : activeFeature === "spotlight" ? "spotlight" : undefined}
-      className="portfolio-shell min-h-screen overflow-x-hidden px-4 py-16 sm:px-8 sm:py-20 lg:px-36 lg:py-16"
-    >
-      <audio
-        ref={audioRef}
-        src={sampleMusic}
-        loop
-        preload="auto"
-        aria-hidden="true"
-      />
-      <button
-        type="button"
-        className={`music-side-toggle ${isMusicPlaying ? "is-playing" : ""}`}
-        onClick={() => { void toggleMusic(); }}
-        aria-label={isMusicPlaying ? "Pause background music" : "Play background music"}
-        title={isMusicPlaying ? "Pause music" : "Play music"}
+        data-style={themeStyle}
+        data-feature-mode={isFocusMode ? "focus" : activeFeature === "spotlight" ? "spotlight" : undefined}
+        className={`portfolio-shell min-h-screen overflow-x-hidden px-4 py-16 sm:px-8 sm:py-20 lg:px-36 lg:py-16 ${isThemeAnimating ? "is-theme-switching" : ""} ${!isLoading ? "is-ready" : ""}`}
       >
-        {isMusicPlaying ? <MdMusicOff aria-hidden="true" /> : <MdMusicNote aria-hidden="true" />}
-      </button>
-      <button
-        type="button"
-        className={`app-wheel-toggle ${isAppWheelOpen ? "is-open" : ""}`}
-        onClick={() => setIsAppWheelOpen((open) => !open)}
-        aria-expanded={isAppWheelOpen}
-        aria-label={isAppWheelOpen ? "Close mini-app wheel" : "Open mini-app wheel"}
-        title="Open mini-app wheel"
-      >
-        {isAppWheelOpen ? <MdClose aria-hidden="true" /> : <MdApps aria-hidden="true" />}
-      </button>
-      {isAppWheelOpen && (
-        <div
-          className="app-wheel-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsAppWheelOpen(false);
-          }}
+        <div className="scroll-progress-track" aria-hidden="true">
+          <div ref={scrollProgressRef} className="scroll-progress-bar" />
+        </div>
+        <audio
+          ref={audioRef}
+          src={sampleMusic}
+          loop
+          preload="auto"
+          aria-hidden="true"
+        />
+        <button
+          type="button"
+          className={`music-side-toggle ${isMusicPlaying ? "is-playing" : ""}`}
+          onClick={() => { void toggleMusic(); }}
+          aria-label={isMusicPlaying ? "Pause background music" : "Play background music"}
+          title={isMusicPlaying ? "Pause music" : "Play music"}
         >
-          <div className="app-wheel" role="menu" aria-label="Portfolio mini-app wheel">
-            <div className="app-wheel-ring" aria-hidden="true" />
-            <div className="app-wheel-center" aria-hidden="true"><strong>APPS</strong></div>
-            {wheelOptions.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className="app-wheel-option"
-                style={{ "--wheel-x": `${option.x}px`, "--wheel-y": `${option.y}px` } as React.CSSProperties}
-                onClick={() => {
-                  option.action();
-                  setIsAppWheelOpen(false);
-                }}
-                role="menuitem"
-                aria-label={option.label}
-              >
-                <span className="app-wheel-option-icon">{option.icon}</span>
-                <small>{option.label}</small>
-              </button>
-            ))}
-            <div className="app-wheel-spider" aria-hidden="true">
-              <img src={spiderWheelAvatar} alt="" />
+          {isMusicPlaying ? <MdMusicOff aria-hidden="true" /> : <MdMusicNote aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className={`app-wheel-toggle ${isAppWheelOpen ? "is-open" : ""}`}
+          onClick={() => setIsAppWheelOpen((open) => !open)}
+          aria-expanded={isAppWheelOpen}
+          aria-label={isAppWheelOpen ? "Close mini-app wheel" : "Open mini-app wheel"}
+          title="Open mini-app wheel"
+        >
+          {isAppWheelOpen ? <MdClose aria-hidden="true" /> : <MdApps aria-hidden="true" />}
+        </button>
+        {isAppWheelOpen && (
+          <div
+            className="app-wheel-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsAppWheelOpen(false);
+            }}
+          >
+            <div className="app-wheel" role="menu" aria-label="Portfolio mini-app wheel">
+              <div className="app-wheel-ring" aria-hidden="true" />
+              <div className="app-wheel-center" aria-hidden="true"><strong>APPS</strong></div>
+              {wheelOptions.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="app-wheel-option"
+                  style={{ "--wheel-x": `${option.x}px`, "--wheel-y": `${option.y}px` } as React.CSSProperties}
+                  onClick={() => {
+                    option.action();
+                    setIsAppWheelOpen(false);
+                  }}
+                  role="menuitem"
+                  aria-label={option.label}
+                >
+                  <span className="app-wheel-option-icon">{option.icon}</span>
+                  <small>{option.label}</small>
+                </button>
+              ))}
+              <div className="app-wheel-spider" aria-hidden="true">
+                <img src={spiderWheelAvatar} alt="" />
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      {isLoading && <LoadingScreen onComplete={completeLoading} />}
-      <SheryFX />
-      {availabilityToast && (
-        <div className="availability-toast" role="status" aria-live="polite">
-          <span className="availability-toast-dot" aria-hidden="true" />
-          <span>{availabilityToast}</span>
-        </div>
-      )}
-      <Intro
-        themeStyle={themeStyle}
-        isThemeAnimating={isThemeAnimating}
-        onThemeStyleChange={randomizeThemeStyle}
-      />
-      <VideoCallWidget />
-      <section aria-label="Featured projects" className="mt-4">
-        <div
-          ref={scrollContainerRef}
-          className="no-scrollbar flex w-full snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-2"
-        >
-          <div className="flex w-max gap-4 px-1">
-            {Project.map((project) => (
-              <ProjectBox
-                key={project.title}
-                title={project.title}
-                desc={project.description}
-                img={project.image}
-                github={project.github}
-                site={project.site}
-              />
-            ))}
+        )}
+        {isLoading && <LoadingScreen onComplete={completeLoading} />}
+        <SheryFX />
+        {availabilityToast && (
+          <div className="availability-toast" role="status" aria-live="polite">
+            <span className="availability-toast-dot" aria-hidden="true" />
+            <span>{availabilityToast}</span>
           </div>
+        )}
+        {themeToast && (
+          <div className="theme-switch-toast" role="status" aria-live="polite">
+            <span className="theme-switch-toast-dot" aria-hidden="true" />
+            <span>{themeToast}</span>
+          </div>
+        )}
+        <Intro
+          themeStyle={themeStyle}
+          isThemeAnimating={isThemeAnimating}
+          onThemeStyleChange={randomizeThemeStyle}
+        />
+        <VideoCallWidget />
+        <section aria-labelledby="projects-section-title" className="projects-section reveal-section mt-6">
+          <div className="projects-section-head">
+            <div>
+              <p className="projects-section-kicker">01 // SELECTED DROPS</p>
+              <h2 id="projects-section-title">Builds &amp; experiments</h2>
+            </div>
+            <div className="projects-section-controls" aria-label="Project carousel controls">
+              <span className="projects-count-pill">{String(Project.length).padStart(2, "0")} DROPS</span>
+              <button
+                type="button"
+                aria-label="Previous projects"
+                disabled={disableLeft}
+                onClick={() => scrollProjects("left")}
+                className="projects-nav-btn"
+              >
+                <MdOutlineArrowBackIos aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next projects"
+                disabled={disableRight}
+                onClick={() => scrollProjects("right")}
+                className="projects-nav-btn"
+              >
+                <MdOutlineArrowForwardIos aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={scrollContainerRef}
+            className="no-scrollbar flex w-full snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth py-2"
+          >
+            <div className="flex w-max gap-5 px-1">
+              {Project.map((project, index) => (
+                <ProjectBox
+                  key={project.title}
+                  index={index}
+                  total={Project.length}
+                  title={project.title}
+                  desc={project.description}
+                  img={project.image}
+                  github={project.github}
+                  site={project.site}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="reveal-section">
+          <WorkflowShowcase />
         </div>
 
-        <div className="mt-6 flex gap-3 px-1" aria-label="Project carousel controls">
-          <button
-            type="button"
-            aria-label="Previous projects"
-            disabled={disableLeft}
-            onClick={() => scrollProjects("left")}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-[#151D20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <MdOutlineArrowBackIos aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next projects"
-            disabled={disableRight}
-            onClick={() => scrollProjects("right")}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-[#151D20] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <MdOutlineArrowForwardIos aria-hidden="true" />
-          </button>
+        <div className="reveal-section">
+          <SpideyTracker
+            activeSkillId={activeSkillId}
+            trackedSkillIds={trackedSkillIds}
+            onSelectSkill={selectSkill}
+          />
         </div>
-      </section>
 
-      <WorkflowShowcase />
-
-      <SpideyTracker
-        activeSkillId={activeSkillId}
-        trackedSkillIds={trackedSkillIds}
-        onSelectSkill={selectSkill}
-      />
-
-      <TodoModal isOpen={isTodoOpen} onClose={() => setIsTodoOpen(false)} />
-      <GameModal isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
-      <MiniAppModal app={activeMiniApp} onClose={() => setActiveMiniApp(null)} />
-      <AiAssistantModal isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} />
-      <FeatureActionModal
-        action={activeFeature}
-        onClose={closeFeature}
-        onToggleFocusMode={() => setIsFocusMode((current) => !current)}
-        isFocusMode={isFocusMode}
-      />
+        <TodoModal isOpen={isTodoOpen} onClose={() => setIsTodoOpen(false)} />
+        <GameModal isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
+        <MiniAppModal app={activeMiniApp} onClose={() => setActiveMiniApp(null)} />
+        <AiAssistantModal isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} />
+        <FeatureActionModal
+          action={activeFeature}
+          onClose={closeFeature}
+          onToggleFocusMode={() => setIsFocusMode((current) => !current)}
+          isFocusMode={isFocusMode}
+        />
       </main>
     </>
   );
