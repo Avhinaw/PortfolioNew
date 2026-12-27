@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { MdVolumeOff, MdVolumeUp, MdOpenInFull, MdCloseFullscreen } from "react-icons/md";
 import faceOne from "../assets/charaters/img1.webp";
 import faceTwo from "../assets/charaters/img2.webp";
+import danceVideo from "../assets/charaters/viedd.mp4";
 
 type NodeItem = {
   id: string;
@@ -35,9 +37,9 @@ type CharacterConfig = {
 };
 
 const mineNodes: NodeItem[] = [
-  { id: "jsx", label: "</>", xPct: 20, yPct: 76 },
-  { id: "gem", label: "◆", xPct: 52, yPct: 54 },
-  { id: "ops", label: "⚡", xPct: 82, yPct: 74 },
+  { id: "jsx", label: "</>", xPct: 16, yPct: 76 },
+  { id: "gem", label: "◆", xPct: 42, yPct: 52 },
+  { id: "ops", label: "⚡", xPct: 64, yPct: 76 },
 ];
 
 const danceMoves: DanceMove[] = ["lungi", "bump"];
@@ -275,6 +277,10 @@ const HeroCharacters = () => {
   const [globalSparks, setGlobalSparks] = useState<Spark[]>([]);
   const [hitNodeId, setHitNodeId] = useState<string | null>(null);
   const [isDancing, setIsDancing] = useState(false);
+  const [isVideoExpanded, setIsVideoExpanded] = useState(false);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleTimersRef = useRef<[number | undefined, number | undefined]>([undefined, undefined]);
   const excursionBubbleTimerRef = useRef<number | undefined>(undefined);
   const sparkIdRef = useRef(0);
@@ -352,6 +358,153 @@ const HeroCharacters = () => {
   };
 
   useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.defaultMuted = true;
+    v.muted = isVideoMuted;
+    void v.play().catch(() => {});
+  }, [isVideoMuted]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    let rafId = 0;
+    let lastDrawAt = 0;
+    let lastVideoTime = -1;
+    let bufSize = 0;
+    let visited = new Uint8Array(0);
+    let queue = new Int32Array(0);
+
+    const renderCutoutFrame = (force = false) => {
+      if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return;
+      if (!force && video.currentTime === lastVideoTime) return;
+      lastVideoTime = video.currentTime;
+
+      const cw = 180;
+      const ch = Math.max(120, Math.round((cw * video.videoHeight) / video.videoWidth));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const total = cw * ch;
+      if (bufSize !== total) {
+        bufSize = total;
+        visited = new Uint8Array(total);
+        queue = new Int32Array(total);
+      } else {
+        visited.fill(0);
+      }
+
+      ctx.drawImage(video, 0, 0, cw, ch);
+      const img = ctx.getImageData(0, 0, cw, ch);
+      const d = img.data;
+
+      let head = 0;
+      let tail = 0;
+      const threshold = 28;
+
+      const trySeed = (idx: number) => {
+        if (visited[idx]) return;
+        const o = idx * 4;
+        if (Math.max(d[o], d[o + 1], d[o + 2]) <= threshold) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      // Seed flood-fill from all 4 outer edges so dark hair/pants inside silhouette stay opaque
+      for (let x = 0; x < cw; x++) {
+        trySeed(x);
+        trySeed((ch - 1) * cw + x);
+      }
+      for (let y = 0; y < ch; y++) {
+        trySeed(y * cw);
+        trySeed(y * cw + (cw - 1));
+      }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        const o = idx * 4;
+        d[o + 3] = 0;
+
+        const x = idx % cw;
+        const y = (idx - x) / cw;
+
+        if (x > 0) trySeed(idx - 1);
+        if (x < cw - 1) trySeed(idx + 1);
+        if (y > 0) trySeed(idx - cw);
+        if (y < ch - 1) trySeed(idx + cw);
+      }
+
+      // Clear pure-black enclosed pockets (e.g. under bent arms) & small bottom-left prop corner
+      for (let y = 0; y < ch; y++) {
+        const row = y * cw;
+        for (let x = 0; x < cw; x++) {
+          const idx = row + x;
+          if (visited[idx]) continue;
+          const o = idx * 4;
+          const maxCh = Math.max(d[o], d[o + 1], d[o + 2]);
+          if (maxCh <= 8 || (y > ch * 0.93 && x < cw * 0.24)) {
+            visited[idx] = 1;
+            d[o + 3] = 0;
+          }
+        }
+      }
+
+      // Soften 1px silhouette edge against dark compression halo + feather bottom edge
+      const bottomFadeStart = Math.floor(ch * 0.95);
+      for (let y = 1; y < ch - 1; y++) {
+        const row = y * cw;
+        for (let x = 1; x < cw - 1; x++) {
+          const idx = row + x;
+          if (visited[idx]) continue;
+          const o = idx * 4;
+          if (
+            visited[idx - 1] ||
+            visited[idx + 1] ||
+            visited[idx - cw] ||
+            visited[idx + cw]
+          ) {
+            const maxCh = Math.max(d[o], d[o + 1], d[o + 2]);
+            if (maxCh < 58) {
+              d[o + 3] = Math.max(0, Math.min(255, Math.round((maxCh - 18) * 6.5)));
+            }
+          }
+          if (y >= bottomFadeStart) {
+            const fade = 1 - (y - bottomFadeStart) / Math.max(1, ch - bottomFadeStart);
+            d[o + 3] = Math.round(d[o + 3] * fade);
+          }
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+    };
+
+    const onLoadedData = () => renderCutoutFrame(true);
+    video.addEventListener("loadeddata", onLoadedData);
+
+    const loop = (now: number) => {
+      if (now - lastDrawAt >= 32) {
+        lastDrawAt = now;
+        renderCutoutFrame();
+      }
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    rafId = window.requestAnimationFrame(loop);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      video.removeEventListener("loadeddata", onLoadedData);
+    };
+  }, []);
+
+  useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -402,7 +555,7 @@ const HeroCharacters = () => {
 
     const pickTargetInStage = (actor: SimActor, idx: number, w: number, h: number, now: number) => {
       const padX = 44;
-      const minY = Math.max(96, h * 0.48);
+      const minY = Math.max(76, h * 0.36);
       const maxY = Math.max(minY + 24, h - 22);
       const canAutoDance = now - lastAutoDanceRef.current > 15000;
       const roll = Math.random();
@@ -506,7 +659,7 @@ const HeroCharacters = () => {
       const w = Math.max(240, rect.width);
       const h = Math.max(200, rect.height);
       const padX = 40;
-      const minY = Math.max(96, h * 0.48);
+      const minY = Math.max(76, h * 0.36);
       const maxY = Math.max(minY + 24, h - 20);
       let anyDancing = false;
 
@@ -879,6 +1032,47 @@ const HeroCharacters = () => {
     );
   };
 
+  const toggleVideoExpanded = () => {
+    const nextExpanded = !isVideoExpanded;
+    setIsVideoExpanded(nextExpanded);
+
+    if (nextExpanded) {
+      const stage = stageRef.current;
+      const rect = stage?.getBoundingClientRect();
+      const w = rect?.width ?? 360;
+      const h = rect?.height ?? 320;
+      const irlQuotes = [
+        ["LET HIM COOK!!", "10/10 MOVES!"],
+        ["REAL FOOTAGE!!", "GO ABHINAV!!"],
+      ];
+
+      actorsRef.current.forEach((actor, idx) => {
+        actor.state = "dance";
+        actor.danceMove = idx === 0 ? "lungi" : "bump";
+        actor.dancePhase = idx * 0.8;
+        actor.tx = idx === 0 ? w * 0.16 : w * 0.84;
+        actor.ty = h * 0.78;
+        actor.facing = idx === 0 ? 1 : -1;
+        actor.hopVz = 150;
+        actor.timer = 4.2;
+        showBubble(idx as 0 | 1, irlQuotes[idx][Math.floor(Math.random() * irlQuotes[idx].length)], 2400);
+      });
+      emitSparks(w * 0.5, h * 0.4, "IRL MODE!", ["♪", "♫", "✦"]);
+    }
+  };
+
+  const toggleVideoMute = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    const nextMuted = !isVideoMuted;
+    setIsVideoMuted(nextMuted);
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+      if (!nextMuted) {
+        void videoRef.current.play().catch(() => {});
+      }
+    }
+  };
+
   const handleNodeClick = (nodeIdx: number) => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -923,71 +1117,144 @@ const HeroCharacters = () => {
   return (
     <>
       <div
-        ref={stageRef}
         className={`hero-playground ${isDancing ? "is-dancing" : ""}`}
-        onClick={handleStageClick}
         aria-label="Interactive mini miners playground — click anywhere on the site to call a character over"
       >
         <div className="hero-playground-topbar">
           <span className="hero-playground-badge">
             <i aria-hidden="true" />
-            {isDancing ? "CREW // VIBE CHECK" : "CREW // ROAMING"}
+            {isVideoExpanded ? "IRL // VIBE CAM" : isDancing ? "CREW // VIBE CHECK" : "CREW // ROAMING"}
           </span>
-          <button
-            type="button"
-            className="hero-dance-btn"
-            onClick={triggerDanceParty}
-            aria-label="Trigger Lungi or Bump dance break for both characters"
-          >
-            <span>♪ LUNGI / BUMP</span>
-          </button>
+          <div className="hero-playground-actions">
+            <button
+              type="button"
+              className="hero-dance-btn"
+              onClick={triggerDanceParty}
+              aria-label="Trigger Lungi or Bump dance break for both characters"
+            >
+              <span>♪ LUNGI / BUMP</span>
+            </button>
+            <button
+              type="button"
+              className={`hero-dance-btn hero-irl-btn ${isVideoExpanded ? "is-active" : ""}`}
+              onClick={toggleVideoExpanded}
+              aria-pressed={isVideoExpanded}
+              aria-label={isVideoExpanded ? "Shrink IRL dance video" : "Expand IRL dance video"}
+            >
+              <span>{isVideoExpanded ? "↙ MINIMIZE" : "▶ IRL DANCE"}</span>
+            </button>
+          </div>
         </div>
 
-        {mineNodes.map((node, nodeIdx) => (
-          <button
-            key={node.id}
-            type="button"
-            className={`hero-mine-node ${hitNodeId === node.id ? "is-hit" : ""}`}
-            style={{ left: `${node.xPct}%`, top: `${node.yPct}%` }}
-            onClick={() => handleNodeClick(nodeIdx)}
-            aria-label={`Send characters to mine ${node.label} block`}
-          >
-            <span>{node.label}</span>
-          </button>
-        ))}
-
-        {sparks.map((spark) => (
-          <span
-            key={spark.id}
-            className={`hero-mine-spark ${spark.text && spark.text.length > 1 ? "is-label" : ""}`}
-            style={
-              {
-                left: `${spark.x}px`,
-                top: `${spark.y}px`,
-                "--spark-dx": `${spark.dx}px`,
-                "--spark-dy": `${spark.dy}px`,
-              } as React.CSSProperties
-            }
+        <div ref={stageRef} className="hero-playground-stage" onClick={handleStageClick}>
+          <video
+            ref={videoRef}
+            src={danceVideo}
+            autoPlay
+            loop
+            muted={isVideoMuted}
+            playsInline
+            preload="auto"
+            className="hero-irl-video-source"
             aria-hidden="true"
-          >
-            {spark.text ?? "✦"}
-          </span>
-        ))}
+          />
 
-        {characters.map((char, idx) => (
-          <button
-            key={char.id}
-            ref={(el) => {
-              actorElsRef.current[idx] = el;
+          <div
+            className={`hero-irl-cutout-wrap ${isVideoExpanded ? "is-expanded" : ""}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              if ((event.target as HTMLElement).closest("button")) return;
+              if (videoRef.current && videoRef.current.paused) {
+                void videoRef.current.play().catch(() => {});
+              }
+              toggleVideoExpanded();
             }}
-            type="button"
-            className={`hero-character hero-character--${char.id} ${excursionActorIdx === idx ? "is-on-excursion" : ""}`}
-            onClick={() => pokeCharacter(idx as 0 | 1)}
-            aria-label={`${char.name} mini character with pickaxe — click to dance`}
+            role="button"
+            tabIndex={0}
+            aria-label={isVideoExpanded ? "Minimize dancing person cutout" : "Expand dancing person cutout"}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleVideoExpanded();
+              }
+            }}
           >
-            <CharacterVisual char={char} bubble={bubbles[idx]} />
-          </button>
-        ))}
+            <canvas
+              ref={canvasRef}
+              className="hero-irl-cutout"
+              aria-label="Abhinav dancing with transparent background"
+            />
+            <div className="hero-irl-cutout-controls">
+              <button
+                type="button"
+                className="hero-irl-icon-btn"
+                onClick={toggleVideoMute}
+                aria-label={isVideoMuted ? "Unmute dance video" : "Mute dance video"}
+                title={isVideoMuted ? "Unmute" : "Mute"}
+              >
+                {isVideoMuted ? <MdVolumeOff aria-hidden="true" /> : <MdVolumeUp aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                className="hero-irl-icon-btn"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleVideoExpanded();
+                }}
+                aria-label={isVideoExpanded ? "Minimize dance video" : "Expand dance video"}
+                title={isVideoExpanded ? "Minimize" : "Expand"}
+              >
+                {isVideoExpanded ? <MdCloseFullscreen aria-hidden="true" /> : <MdOpenInFull aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+
+          {mineNodes.map((node, nodeIdx) => (
+            <button
+              key={node.id}
+              type="button"
+              className={`hero-mine-node ${hitNodeId === node.id ? "is-hit" : ""}`}
+              style={{ left: `${node.xPct}%`, top: `${node.yPct}%` }}
+              onClick={() => handleNodeClick(nodeIdx)}
+              aria-label={`Send characters to mine ${node.label} block`}
+            >
+              <span>{node.label}</span>
+            </button>
+          ))}
+
+          {sparks.map((spark) => (
+            <span
+              key={spark.id}
+              className={`hero-mine-spark ${spark.text && spark.text.length > 1 ? "is-label" : ""}`}
+              style={
+                {
+                  left: `${spark.x}px`,
+                  top: `${spark.y}px`,
+                  "--spark-dx": `${spark.dx}px`,
+                  "--spark-dy": `${spark.dy}px`,
+                } as React.CSSProperties
+              }
+              aria-hidden="true"
+            >
+              {spark.text ?? "✦"}
+            </span>
+          ))}
+
+          {characters.map((char, idx) => (
+            <button
+              key={char.id}
+              ref={(el) => {
+                actorElsRef.current[idx] = el;
+              }}
+              type="button"
+              className={`hero-character hero-character--${char.id} ${excursionActorIdx === idx ? "is-on-excursion" : ""}`}
+              onClick={() => pokeCharacter(idx as 0 | 1)}
+              aria-label={`${char.name} mini character with pickaxe — click to dance`}
+            >
+              <CharacterVisual char={char} bubble={bubbles[idx]} />
+            </button>
+          ))}
+        </div>
       </div>
 
       {excursionActorIdx !== null && (

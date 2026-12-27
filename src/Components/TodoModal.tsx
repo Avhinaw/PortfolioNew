@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MdAdd, MdCheck, MdClose, MdDeleteOutline } from "react-icons/md";
+import happyCatGif from "../assets/gifs/happy-cat.gif";
 
 type TodoItem = {
   id: number;
@@ -109,17 +110,27 @@ const TodoModal = ({ isOpen, onClose }: TodoModalProps) => {
         <div className="todo-list" aria-live="polite">
           {todos.length === 0 ? (
             <p className="todo-empty">Nothing pending. Add the next move.</p>
-          ) : todos.map((todo) => (
-            <div className={`todo-item ${todo.done ? "is-done" : ""}`} key={todo.id}>
-              <button type="button" className="todo-check" onClick={() => toggleTodo(todo.id)} aria-label={todo.done ? `Mark ${todo.text} incomplete` : `Complete ${todo.text}`}>
-                {todo.done && <MdCheck aria-hidden="true" />}
-              </button>
-              <span>{todo.text}</span>
-              <button type="button" className="todo-delete" onClick={() => deleteTodo(todo.id)} aria-label={`Delete ${todo.text}`}>
-                <MdDeleteOutline aria-hidden="true" />
-              </button>
-            </div>
-          ))}
+          ) : (
+            <>
+              {completedCount === todos.length && (
+                <div className="todo-celebrate">
+                  <img src={happyCatGif} alt="Happy cat celebrating completed tasks" />
+                  <span>All tasks crushed!</span>
+                </div>
+              )}
+              {todos.map((todo) => (
+                <div className={`todo-item ${todo.done ? "is-done" : ""}`} key={todo.id}>
+                  <button type="button" className="todo-check" onClick={() => toggleTodo(todo.id)} aria-label={todo.done ? `Mark ${todo.text} incomplete` : `Complete ${todo.text}`}>
+                    {todo.done && <MdCheck aria-hidden="true" />}
+                  </button>
+                  <span>{todo.text}</span>
+                  <button type="button" className="todo-delete" onClick={() => deleteTodo(todo.id)} aria-label={`Delete ${todo.text}`}>
+                    <MdDeleteOutline aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       </section>
     </div>

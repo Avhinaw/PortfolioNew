@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdAccessTime, MdClose, MdMailOutline, MdOpenInNew, MdRadar } from "react-icons/md";
 import { skillMapNodes } from "../data/SkillMap";
+import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
 
 type MiniAppId = "signal" | "contact" | "clock";
 
@@ -55,8 +56,14 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
     if (app === "contact") {
       return (
         <div className="mini-contact-app">
-          <div className="mini-contact-avatar">AT</div>
-          <div><strong>Build something with a point of view.</strong><p>For frontend, motion, Web3, and product interface work, send a quick signal.</p></div>
+          <div className="mini-contact-hero">
+            <img
+              src={flowersCatGif}
+              alt="Cute cat offering flowers"
+              className="mini-contact-gif"
+            />
+            <div><strong>Build something with a point of view.</strong><p>For frontend, motion, Web3, and product interface work, send a quick signal.</p></div>
+          </div>
           <a className="mini-app-primary-link" href="mailto:avhinaaw@gmail.com?subject=Portfolio%20enquiry"><MdMailOutline aria-hidden="true" />Start an email</a>
           <a className="mini-app-secondary-link" href="https://github.com/Avhinaw" target="_blank" rel="noopener noreferrer">View GitHub <MdOpenInNew aria-hidden="true" /></a>
         </div>

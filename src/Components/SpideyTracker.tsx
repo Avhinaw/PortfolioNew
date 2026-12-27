@@ -1,4 +1,5 @@
 import { skillMapLinks, skillMapNodes, type SkillNode } from "../data/SkillMap";
+import loveCatGif from "../assets/gifs/elgatitolover-elgatitoloves.gif";
 
 type SpideyTrackerProps = {
   activeSkillId: string;
@@ -25,9 +26,16 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
         <div>
           <h2 id="spidey-tracker-title">Skill Tracker</h2>
         </div>
-        <div className="spidey-tracker-progress" aria-label={`${trackedSkillIds.length} of ${skillMapNodes.length} skills tracked`}>
-          <strong>{progress}%</strong>
-          <span>tracked</span>
+        <div className="spidey-tracker-meta">
+          <img
+            src={loveCatGif}
+            alt="Cat cheering for tracked skills"
+            className="spidey-love-gif"
+          />
+          <div className="spidey-tracker-progress" aria-label={`${trackedSkillIds.length} of ${skillMapNodes.length} skills tracked`}>
+            <strong>{progress}%</strong>
+            <span>tracked</span>
+          </div>
         </div>
       </div>
 

@@ -20,7 +20,9 @@ import TodoModal from "./Components/TodoModal";
 import GameModal from "./Components/GameModal";
 import MiniAppModal, { type MiniAppId } from "./Components/MiniAppModal";
 import AiAssistantModal from "./Components/AiAssistantModal";
-import sampleMusic from "./assets/sample-portfolio-music.mp3";
+import sampleMusic from "./assets/never-gonna-meow-you-up.mp3";
+import happyCatGif from "./assets/gifs/happy-cat.gif";
+import loveCatGif from "./assets/gifs/elgatitolover-elgatitoloves.gif";
 import {
   defaultThemeStyle,
   getRandomThemeStyle,
@@ -374,6 +376,12 @@ const PortfolioApp = () => {
         >
           {isMusicPlaying ? <MdMusicOff aria-hidden="true" /> : <MdMusicNote aria-hidden="true" />}
         </button>
+        {isMusicPlaying && (
+          <div className="music-cat-sticker" aria-hidden="true">
+            <img src={happyCatGif} alt="" />
+            <span>MEOWING</span>
+          </div>
+        )}
         <button
           type="button"
           className={`app-wheel-toggle ${isAppWheelOpen ? "is-open" : ""}`}
@@ -442,7 +450,14 @@ const PortfolioApp = () => {
           <div className="projects-section-head">
             <div>
               <p className="projects-section-kicker">01 // SELECTED DROPS</p>
-              <h2 id="projects-section-title">Builds &amp; experiments</h2>
+              <div className="projects-title-row">
+                <h2 id="projects-section-title">Builds &amp; experiments</h2>
+                <img
+                  src={happyCatGif}
+                  alt="Happy jumping cat cheering on projects"
+                  className="projects-happy-cat"
+                />
+              </div>
             </div>
             <div className="projects-section-controls" aria-label="Project carousel controls">
               <span className="projects-count-pill">{String(Project.length).padStart(2, "0")} DROPS</span>
@@ -499,6 +514,26 @@ const PortfolioApp = () => {
             onSelectSkill={selectSkill}
           />
         </div>
+
+        <footer className="portfolio-footer reveal-section" aria-label="Portfolio sign-off">
+          <div className="portfolio-footer-left">
+            <img
+              src={loveCatGif}
+              alt="Cute cat sending hearts"
+              className="portfolio-footer-gif"
+            />
+            <div>
+              <p className="portfolio-footer-kicker">THANKS FOR SCROLLING</p>
+              <strong>Abhinav Tiwari — Coding interfaces &amp; pipelines.</strong>
+            </div>
+          </div>
+          <a
+            href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
+            className="portfolio-footer-cta shery-magnet"
+          >
+            Say hi ↗
+          </a>
+        </footer>
 
         <TodoModal isOpen={isTodoOpen} onClose={() => setIsTodoOpen(false)} />
         <GameModal isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
