@@ -82,6 +82,25 @@ a {
   transition: opacity 320ms ease, background-color 320ms ease;
 }
 
+.pattern-hover-glow {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--pattern-mask);
+  mask-image: var(--pattern-mask);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: var(--pattern-size);
+  mask-size: var(--pattern-size);
+}
+
+.pattern-hover-glow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .portfolio-shell.is-theme-switching {
   animation: suit-swap-pulse 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -804,7 +823,8 @@ a {
 
 @media (pointer: coarse),
 (prefers-reduced-motion: reduce) {
-  .hero-hover-layer {
+  .hero-hover-layer,
+  .pattern-hover-glow {
     display: none;
   }
 }

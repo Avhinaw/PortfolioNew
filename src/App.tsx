@@ -43,6 +43,7 @@ import VideoCallWidget from "./Components/VideoCallWidget";
 import LiveChatModal from "./Components/LiveChatModal";
 import AdminMeetPage from "./Components/AdminMeetPage";
 import SheryFX from "./Components/SheryFX";
+import PatternHoverGlow from "./Components/PatternHoverGlow";
 import { getAvailability } from "./services/videoCallApi";
 import WorkflowShowcase from "./Components/WorkflowShowcase";
 
@@ -364,6 +365,7 @@ const PortfolioApp = () => {
         data-feature-mode={isFocusMode ? "focus" : activeFeature === "spotlight" ? "spotlight" : undefined}
         className={`portfolio-shell min-h-screen overflow-x-hidden px-4 py-16 sm:px-8 sm:py-20 lg:px-36 lg:py-16 ${isThemeAnimating ? "is-theme-switching" : ""} ${!isLoading ? "is-ready" : ""}`}
       >
+        <PatternHoverGlow themeStyle={themeStyle} />
         <div className="scroll-progress-track" aria-hidden="true">
           <div ref={scrollProgressRef} className="scroll-progress-bar" />
         </div>
