@@ -9111,11 +9111,11 @@ body.ai-modal-open {
 }
 
 /* ==========================================================================
-   Universal Blackhole Singularity Modal Open / Close Transitions
+   Lemon Squeeze-In / Squish-Out Modal Transitions
    ========================================================================== */
 
 .blackhole-backdrop.blackhole-backdrop {
-  animation: blackhole-backdrop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: squeeze-backdrop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .blackhole-backdrop.blackhole-backdrop > .blackhole-content {
@@ -9123,85 +9123,73 @@ body.ai-modal-open {
   z-index: 2;
   transform-origin: center center;
   will-change: transform, opacity, filter;
-  animation: blackhole-suck-out 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lemon-squish-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Event horizon dark void core */
+/* Soft radial glow behind the modal on squish */
 .blackhole-backdrop.blackhole-backdrop::before {
   position: fixed;
   z-index: 1;
   top: 50%;
   left: 50%;
-  width: min(74vw, 25rem);
-  height: min(74vw, 25rem);
+  width: min(76vw, 28rem);
+  height: min(56vw, 18rem);
   pointer-events: none;
   content: '';
   border-radius: 50%;
   background: radial-gradient(
-    circle,
-    rgba(2, 4, 8, 0.98) 0%,
-    rgba(2, 4, 8, 0.88) 34%,
-    color-mix(in srgb, var(--accent, #8cf3c6) 14%, transparent) 58%,
-    transparent 74%
+    ellipse at center,
+    color-mix(in srgb, var(--accent, #8cf3c6) 24%, transparent) 0%,
+    transparent 72%
   );
-  transform: translate3d(-50%, -50%, 0) scale(0.05);
-  animation: blackhole-core-open 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform: translate3d(-50%, -50%, 0) scale(0.4, 0.2);
+  animation: lemon-mist-out 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Accretion halo ring */
+/* Subtle juicy squeeze ring */
 .blackhole-backdrop.blackhole-backdrop::after {
   position: fixed;
   z-index: 1;
   top: 50%;
   left: 50%;
-  width: min(62vw, 20rem);
-  height: min(62vw, 20rem);
+  width: min(68vw, 24rem);
+  height: min(48vw, 15rem);
   pointer-events: none;
   content: '';
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--accent, #8cf3c6) 68%, transparent);
-  box-shadow:
-    0 0 42px color-mix(in srgb, var(--accent, #8cf3c6) 44%, transparent),
-    inset 0 0 30px color-mix(in srgb, var(--accent, #8cf3c6) 28%, transparent);
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    color-mix(in srgb, var(--accent, #8cf3c6) 28%, transparent) 85deg,
-    transparent 190deg,
-    color-mix(in srgb, var(--accent, #8cf3c6) 20%, transparent) 295deg,
-    transparent 360deg
-  );
-  transform: translate3d(-50%, -50%, 0) scale(0.05);
-  animation: blackhole-ring-open 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent, #8cf3c6) 48%, transparent);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--accent, #8cf3c6) 30%, transparent);
+  transform: translate3d(-50%, -50%, 0) scale(0.35, 0.15);
+  animation: lemon-ring-out 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Closing state: everything gets sucked back into the singularity */
+/* Closing state: elastic lemon squeeze-in */
 .blackhole-backdrop.blackhole-backdrop.is-closing {
   pointer-events: none;
-  animation: blackhole-backdrop-out 430ms ease both;
+  animation: squeeze-backdrop-out 430ms ease both;
 }
 
 .blackhole-backdrop.blackhole-backdrop.is-closing > .blackhole-content {
   pointer-events: none;
-  animation: blackhole-suck-in 410ms cubic-bezier(0.62, 0.04, 0.95, 0.28) both;
+  animation: lemon-squeeze-in 410ms cubic-bezier(0.45, 0.05, 0.85, 0.35) both;
 }
 
 .blackhole-backdrop.blackhole-backdrop.is-closing::before {
-  animation: blackhole-core-close 420ms cubic-bezier(0.55, 0.04, 0.95, 0.28) both;
+  animation: lemon-mist-in 410ms ease both;
 }
 
 .blackhole-backdrop.blackhole-backdrop.is-closing::after {
-  animation: blackhole-ring-close 430ms cubic-bezier(0.55, 0.04, 0.95, 0.28) both;
+  animation: lemon-ring-in 410ms cubic-bezier(0.45, 0.05, 0.85, 0.35) both;
 }
 
 .blackhole-backdrop.is-closing .workflow-burst-card,
 .blackhole-backdrop.is-closing .live-chat-burst-card,
 .blackhole-backdrop.is-closing .video-call-burst-card {
-  animation: blackhole-card-suck-in 360ms cubic-bezier(0.62, 0.04, 0.95, 0.28) both;
-  animation-delay: calc(var(--burst-index, 0) * 24ms);
+  animation: lemon-card-squeeze-in 360ms cubic-bezier(0.45, 0.05, 0.85, 0.35) both;
+  animation-delay: calc(var(--burst-index, 0) * 22ms);
 }
 
-@keyframes blackhole-backdrop-in {
+@keyframes squeeze-backdrop-in {
   from {
     opacity: 0;
   }
@@ -9211,9 +9199,9 @@ body.ai-modal-open {
   }
 }
 
-@keyframes blackhole-backdrop-out {
+@keyframes squeeze-backdrop-out {
   0%,
-  55% {
+  58% {
     opacity: 1;
   }
 
@@ -9222,124 +9210,144 @@ body.ai-modal-open {
   }
 }
 
-@keyframes blackhole-suck-out {
+@keyframes lemon-squish-out {
   0% {
     opacity: 0;
-    filter: blur(12px) brightness(1.32);
-    transform: scale(0.05) rotate(-14deg);
-  }
-
-  60% {
-    opacity: 1;
-    filter: blur(0px) brightness(1.04);
-    transform: scale(1.024) rotate(1.1deg);
-  }
-
-  100% {
-    opacity: 1;
-    filter: blur(0px) brightness(1);
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes blackhole-suck-in {
-  0% {
-    opacity: 1;
-    filter: blur(0px) brightness(1);
-    transform: scale(1) rotate(0deg);
-  }
-
-  35% {
-    opacity: 0.95;
-    filter: blur(1.5px) brightness(1.08);
-    transform: scale(0.82) rotate(4.5deg);
-  }
-
-  100% {
-    opacity: 0;
-    filter: blur(14px) brightness(1.4);
-    transform: scale(0.02) rotate(24deg);
-  }
-}
-
-@keyframes blackhole-card-suck-in {
-  0% {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translate3d(0, 0, 0) scale(1) rotate(var(--card-tilt, 0deg));
-  }
-
-  100% {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translate3d(var(--burst-x, 0px), var(--burst-y, 20px), 0) scale(0.18) rotate(calc(var(--burst-from-rot, -4deg) * -1.8));
-  }
-}
-
-@keyframes blackhole-core-open {
-  0% {
-    opacity: 0.95;
-    transform: translate3d(-50%, -50%, 0) scale(0.04);
-  }
-
-  42% {
-    opacity: 0.85;
-    transform: translate3d(-50%, -50%, 0) scale(1.18);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(1.55);
-  }
-}
-
-@keyframes blackhole-core-close {
-  0% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(1.6);
-  }
-
-  45% {
-    opacity: 0.96;
-    transform: translate3d(-50%, -50%, 0) scale(0.82);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(0.01);
-  }
-}
-
-@keyframes blackhole-ring-open {
-  0% {
-    opacity: 0.95;
-    transform: translate3d(-50%, -50%, 0) scale(0.04) rotate(-180deg);
-  }
-
-  48% {
-    opacity: 0.82;
-    transform: translate3d(-50%, -50%, 0) scale(1.15) rotate(-10deg);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(1.5) rotate(28deg);
-  }
-}
-
-@keyframes blackhole-ring-close {
-  0% {
-    opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(1.48) rotate(0deg);
+    filter: blur(8px);
+    transform: scale(0.38, 0.14);
   }
 
   38% {
-    opacity: 0.95;
-    transform: translate3d(-50%, -50%, 0) scale(0.76) rotate(135deg);
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1.1, 0.84);
+  }
+
+  66% {
+    opacity: 1;
+    transform: scale(0.955, 1.055);
+  }
+
+  84% {
+    opacity: 1;
+    transform: scale(1.015, 0.985);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes lemon-squeeze-in {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1, 1);
+  }
+
+  26% {
+    opacity: 1;
+    transform: scale(1.09, 0.82);
+  }
+
+  58% {
+    opacity: 0.92;
+    filter: blur(1px);
+    transform: scale(1.24, 0.34);
   }
 
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(0.01) rotate(320deg);
+    filter: blur(8px);
+    transform: scale(0.22, 0.03);
+  }
+}
+
+@keyframes lemon-card-squeeze-in {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(var(--card-tilt, 0deg));
+  }
+
+  36% {
+    opacity: 0.96;
+    transform: translate3d(0, 0, 0) scale(1.12, 0.72) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 0, 0) scale(0.28, 0.05) rotate(0deg);
+  }
+}
+
+@keyframes lemon-mist-out {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(-50%, -50%, 0) scale(0.35, 0.18);
+  }
+
+  45% {
+    opacity: 0.75;
+    transform: translate3d(-50%, -50%, 0) scale(1.22, 0.72);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.38, 1.05);
+  }
+}
+
+@keyframes lemon-mist-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.2, 1);
+  }
+
+  45% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -50%, 0) scale(1.3, 0.45);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.2, 0.04);
+  }
+}
+
+@keyframes lemon-ring-out {
+  0% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -50%, 0) scale(0.35, 0.15);
+  }
+
+  42% {
+    opacity: 0.7;
+    transform: translate3d(-50%, -50%, 0) scale(1.24, 0.66);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.42, 1.12);
+  }
+}
+
+@keyframes lemon-ring-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.15, 0.95);
+  }
+
+  40% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -50%, 0) scale(1.32, 0.4);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.18, 0.03);
   }
 }
