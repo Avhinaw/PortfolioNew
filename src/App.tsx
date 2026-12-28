@@ -40,6 +40,7 @@ import SpideyTracker from "./Components/SpideyTracker";
 import { skillMapNodes } from "./data/SkillMap";
 import spiderWheelAvatar from "./assets/spider-wheel-avatar.png";
 import VideoCallWidget from "./Components/VideoCallWidget";
+import LiveChatModal from "./Components/LiveChatModal";
 import AdminMeetPage from "./Components/AdminMeetPage";
 import SheryFX from "./Components/SheryFX";
 import { getAvailability } from "./services/videoCallApi";
@@ -61,6 +62,8 @@ const PortfolioApp = () => {
   const [isGameOpen, setIsGameOpen] = useState(false);
   const [activeMiniApp, setActiveMiniApp] = useState<MiniAppId | null>(null);
   const [isAiOpen, setIsAiOpen] = useState(false);
+  const [isLiveChatOpen, setIsLiveChatOpen] = useState(false);
+  const [liveChatBadge, setLiveChatBadge] = useState<{ active: boolean; unread: number }>({ active: false, unread: 0 });
   const [isAppWheelOpen, setIsAppWheelOpen] = useState(false);
   const [activeFeature, setActiveFeature] = useState<FeatureSuggestionId | null>(null);
   const [isFocusMode, setIsFocusMode] = useState(false);
@@ -570,18 +573,32 @@ const PortfolioApp = () => {
               <strong>Abhinav Tiwari — Coding interfaces, pipelines &amp; AI.</strong>
             </div>
           </div>
-          <a
-            href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
+          <button
+            type="button"
+            onClick={() => setIsLiveChatOpen(true)}
             className="portfolio-footer-cta shery-magnet"
+            aria-haspopup="dialog"
+            aria-expanded={isLiveChatOpen}
           >
-            Say hi ↗
-          </a>
+            {liveChatBadge.active && <span className="portfolio-footer-cta-dot" aria-hidden="true" />}
+            <span>{liveChatBadge.active ? "Live chat" : "Say hi ↗"}</span>
+            {liveChatBadge.unread > 0 && (
+              <span className="portfolio-footer-cta-badge" aria-label={`${liveChatBadge.unread} unread messages`}>
+                {liveChatBadge.unread}
+              </span>
+            )}
+          </button>
         </footer>
 
         <TodoModal isOpen={isTodoOpen} onClose={() => setIsTodoOpen(false)} />
         <GameModal isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
         <MiniAppModal app={activeMiniApp} onClose={() => setActiveMiniApp(null)} />
         <AiAssistantModal isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} />
+        <LiveChatModal
+          isOpen={isLiveChatOpen}
+          onClose={() => setIsLiveChatOpen(false)}
+          onSessionBadgeChange={setLiveChatBadge}
+        />
         <FeatureActionModal
           action={activeFeature}
           onClose={closeFeature}

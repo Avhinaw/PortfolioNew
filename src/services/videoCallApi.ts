@@ -73,7 +73,7 @@ export function getIceServersWithFallback(iceServers: IceServer[]): IceServer[] 
   return [...FALLBACK_ICE_SERVERS, ...iceServers];
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${apiUrl}${path}`, {
@@ -81,7 +81,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init.headers || {}) },
     });
   } catch {
-    throw new VideoCallApiError(0, { code: "network_error", message: "The video call service is unreachable right now." });
+    throw new VideoCallApiError(0, { code: "network_error", message: "The service is unreachable right now." });
   }
 
   const body = (await response.json().catch(() => null)) as { ok?: boolean; data?: T; error?: ApiErrorShape } | null;
@@ -90,6 +90,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   return (body?.data ?? body) as T;
 }
+
+export const hostApiRequest = <T>(path: string, token: string, init: RequestInit = {}) =>
+  apiRequest<T>(path, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } });
+
+const request = apiRequest;
+const hostRequest = hostApiRequest;
 
 export const getAvailability = () => request<Availability>("/availability");
 
@@ -132,9 +138,6 @@ export interface HostLoginResponse {
   tokenType: string;
   expiresAt: string;
 }
-
-const hostRequest = <T>(path: string, token: string, init: RequestInit = {}) =>
-  request<T>(path, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers || {}) } });
 
 export const hostLogin = (email: string, password: string) =>
   request<HostLoginResponse>("/host/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });

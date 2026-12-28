@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
+  acceptHostChat,
+  endHostChat,
+  getHostChat,
+  listHostChats,
+  rejectHostChat,
+  rejectPendingHostChats,
+  sendHostChatMessage,
+  type ChatMessage,
+  type HostChat,
+} from "../services/liveChatApi";
+import {
   acceptHostMeeting,
   endHostMeeting,
   getHostAvailability,
@@ -40,6 +51,18 @@ function formatTime(value: string): string {
   return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value));
 }
 
+function mergeChatMessages(existing: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
+  const seen = new Set(existing.map((item) => item.id));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
 const SCHEDULE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DEFAULT_SCHEDULE: AvailabilitySchedule = { enabled: false, timezone: "UTC", windows: [] };
 
@@ -58,6 +81,12 @@ const AdminMeetPage = () => {
   const [password, setPassword] = useState("");
   const [meetings, setMeetings] = useState<MeetingWithError[]>([]);
   const [activeMeeting, setActiveMeeting] = useState<HostMeeting | null>(null);
+  const [chats, setChats] = useState<HostChat[]>([]);
+  const [activeChat, setActiveChat] = useState<HostChat | null>(null);
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatSending, setChatSending] = useState(false);
+  const [visitorTyping, setVisitorTyping] = useState(false);
+  const [unreadChatRooms, setUnreadChatRooms] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
@@ -70,9 +99,11 @@ const AdminMeetPage = () => {
   const [connectionState, setConnectionState] = useState("No active call");
   const [micEnabled, setMicEnabled] = useState(true);
   const [cameraEnabled, setCameraEnabled] = useState(true);
+
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const socketRef = useRef<Socket | null>(null);
+  const hostSocketRef = useRef<Socket | null>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const candidatesRef = useRef<RTCIceCandidateInit[]>([]);
@@ -80,6 +111,12 @@ const AdminMeetPage = () => {
   const callGenerationRef = useRef(0);
   const connectedReportedRef = useRef(false);
   const remoteStreamRef = useRef<MediaStream | null>(null);
+  const activeChatRoomRef = useRef<string | null>(null);
+  const chatMessagesEndRef = useRef<HTMLDivElement>(null);
+  const chatTypingTimeoutRef = useRef<number | undefined>(undefined);
+  const visitorTypingTimeoutRef = useRef<number | undefined>(undefined);
+
+  activeChatRoomRef.current = activeChat?.roomId ?? null;
 
   const closeCall = useCallback(() => {
     callGenerationRef.current += 1;
@@ -99,11 +136,33 @@ const AdminMeetPage = () => {
     setActiveMeeting(null);
   }, []);
 
+  const closeHostSocket = useCallback(() => {
+    if (chatTypingTimeoutRef.current) window.clearTimeout(chatTypingTimeoutRef.current);
+    if (visitorTypingTimeoutRef.current) window.clearTimeout(visitorTypingTimeoutRef.current);
+    hostSocketRef.current?.disconnect();
+    hostSocketRef.current = null;
+    setVisitorTyping(false);
+  }, []);
+
   const loadMeetings = useCallback(async () => {
     if (!token) return;
     try {
-      const result = await listHostMeetings(token);
-      setMeetings(result.meetings);
+      const [meetingResult, chatResult] = await Promise.all([
+        listHostMeetings(token),
+        listHostChats(token),
+      ]);
+      setMeetings(meetingResult.meetings);
+      setChats(chatResult.chats);
+      if (activeChatRoomRef.current) {
+        const latest = chatResult.chats.find((item) => item.roomId === activeChatRoomRef.current);
+        if (latest) {
+          setActiveChat((current) =>
+            current && current.roomId === latest.roomId
+              ? { ...latest, messages: mergeChatMessages(current.messages, latest.messages) }
+              : current,
+          );
+        }
+      }
       setPageError(null);
     } catch (error) {
       setPageError(getError(error));
@@ -122,7 +181,108 @@ const AdminMeetPage = () => {
     return () => window.clearInterval(timer);
   }, [loadMeetings, token]);
 
-  useEffect(() => () => closeCall(), [closeCall]);
+  // Persistent host Socket.IO connection for live chat & real-time incoming request alerts
+  useEffect(() => {
+    if (!token) {
+      closeHostSocket();
+      return;
+    }
+
+    const socket = io(socketUrl || undefined, { auth: { role: "host", token } });
+    hostSocketRef.current = socket;
+
+    socket.on("connect", () => {
+      socket.emit("host:register");
+      if (activeChatRoomRef.current) {
+        socket.emit("chat:host-join", { roomId: activeChatRoomRef.current });
+      }
+    });
+
+    socket.on("meeting:new", () => {
+      void loadMeetings();
+    });
+
+    socket.on("meeting:updated", () => {
+      void loadMeetings();
+    });
+
+    socket.on("chat:new", (incoming: HostChat) => {
+      setChats((current) => [incoming, ...current.filter((item) => item.roomId !== incoming.roomId)]);
+    });
+
+    socket.on("chat:updated", (updated: HostChat) => {
+      setChats((current) => {
+        const exists = current.some((item) => item.roomId === updated.roomId);
+        return exists
+          ? current.map((item) => (item.roomId === updated.roomId ? updated : item))
+          : [updated, ...current];
+      });
+
+      if (activeChatRoomRef.current === updated.roomId) {
+        setActiveChat((current) =>
+          current && current.roomId === updated.roomId
+            ? { ...updated, messages: mergeChatMessages(current.messages, updated.messages) }
+            : updated,
+        );
+      } else {
+        const lastMsg = updated.messages[updated.messages.length - 1];
+        if (lastMsg?.sender === "visitor") {
+          setUnreadChatRooms((prev) => ({
+            ...prev,
+            [updated.roomId]: (prev[updated.roomId] ?? 0) + 1,
+          }));
+        }
+      }
+    });
+
+    socket.on("chat:message", (payload: { roomId: string; message: ChatMessage }) => {
+      if (activeChatRoomRef.current === payload.roomId) {
+        setVisitorTyping(false);
+        setActiveChat((current) =>
+          current && current.roomId === payload.roomId
+            ? { ...current, messages: mergeChatMessages(current.messages, [payload.message]) }
+            : current,
+        );
+      }
+    });
+
+    socket.on("chat:typing", (payload: { roomId: string; role: string; isTyping: boolean }) => {
+      if (payload.role !== "visitor" || activeChatRoomRef.current !== payload.roomId) return;
+      setVisitorTyping(payload.isTyping);
+      if (visitorTypingTimeoutRef.current) window.clearTimeout(visitorTypingTimeoutRef.current);
+      if (payload.isTyping) {
+        visitorTypingTimeoutRef.current = window.setTimeout(() => setVisitorTyping(false), 3500);
+      }
+    });
+
+    socket.on("chat:visitor-connected", (payload: { roomId: string }) => {
+      setChats((current) =>
+        current.map((item) => (item.roomId === payload.roomId ? { ...item, visitorOnline: true } : item)),
+      );
+      setActiveChat((current) =>
+        current && current.roomId === payload.roomId ? { ...current, visitorOnline: true } : current,
+      );
+    });
+
+    socket.on("chat:visitor-disconnected", (payload: { roomId: string }) => {
+      setChats((current) =>
+        current.map((item) => (item.roomId === payload.roomId ? { ...item, visitorOnline: false } : item)),
+      );
+      setActiveChat((current) =>
+        current && current.roomId === payload.roomId ? { ...current, visitorOnline: false } : current,
+      );
+    });
+
+    return () => {
+      socket.disconnect();
+      if (hostSocketRef.current === socket) hostSocketRef.current = null;
+    };
+  }, [closeHostSocket, loadMeetings, token]);
+
+  useEffect(() => () => {
+    closeCall();
+    closeHostSocket();
+  }, [closeCall, closeHostSocket]);
 
   useEffect(() => {
     if (streamRef.current && localVideoRef.current && localVideoRef.current.srcObject !== streamRef.current) {
@@ -133,6 +293,12 @@ const AdminMeetPage = () => {
       void remoteVideoRef.current.play().catch(() => setPageError("Click the remote video area to start audio/video playback."));
     }
   }, [activeMeeting, connectionState]);
+
+  useEffect(() => {
+    if (activeChat) {
+      chatMessagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [activeChat, visitorTyping]);
 
   const login = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -149,7 +315,13 @@ const AdminMeetPage = () => {
 
   const logout = async () => {
     if (token) await hostLogout(token).catch(() => undefined);
-    closeCall(); sessionStorage.removeItem(tokenKey); setToken(null); setMeetings([]);
+    closeCall();
+    closeHostSocket();
+    sessionStorage.removeItem(tokenKey);
+    setToken(null);
+    setMeetings([]);
+    setChats([]);
+    setActiveChat(null);
   };
 
   const startCall = async (meeting: HostMeeting) => {
@@ -219,7 +391,7 @@ const AdminMeetPage = () => {
         const offer = await peer.createOffer();
         await peer.setLocalDescription(offer);
         socket.emit("call:offer", { roomId: meeting.roomId, sdp: { type: offer.type, sdp: offer.sdp } });
-        setConnectionState("Calling visitorâ€¦");
+        setConnectionState("Calling visitor…");
       });
       socket.on("call:answer", async (payload: { sdp: SignalDescription }) => {
         try {
@@ -251,6 +423,156 @@ const AdminMeetPage = () => {
   const reject = async (meeting: HostMeeting) => {
     if (!token) return;
     try { await rejectHostMeeting(meeting.roomId, token); await loadMeetings(); } catch (error) { setPageError(getError(error)); }
+  };
+
+  const openChatRoom = async (chat: HostChat) => {
+    if (!token) return;
+    setPageError(null);
+    setVisitorTyping(false);
+    setUnreadChatRooms((prev) => {
+      const next = { ...prev };
+      delete next[chat.roomId];
+      return next;
+    });
+    try {
+      const latest = await getHostChat(chat.roomId, token);
+      setActiveChat(latest);
+      if (hostSocketRef.current?.connected) {
+        hostSocketRef.current.emit("chat:host-join", { roomId: chat.roomId });
+      }
+    } catch (error) {
+      setPageError(getError(error));
+    }
+  };
+
+  const acceptChat = async (chat: HostChat) => {
+    if (!token) return;
+    setLoading(true); setPageError(null);
+    try {
+      const accepted = await acceptHostChat(chat.roomId, token);
+      setActiveChat(accepted);
+      setUnreadChatRooms((prev) => {
+        const next = { ...prev };
+        delete next[chat.roomId];
+        return next;
+      });
+      if (hostSocketRef.current?.connected) {
+        hostSocketRef.current.emit("chat:host-join", { roomId: chat.roomId });
+      }
+      await loadMeetings();
+    } catch (error) {
+      setPageError(getError(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const rejectChat = async (chat: HostChat) => {
+    if (!token) return;
+    try {
+      await rejectHostChat(chat.roomId, token);
+      await loadMeetings();
+    } catch (error) {
+      setPageError(getError(error));
+    }
+  };
+
+  const rejectAllPendingChats = async () => {
+    if (!token || !chats.some((chat) => chat.status === "pending")) return;
+    setLoading(true); setPageError(null);
+    try {
+      await rejectPendingHostChats(token);
+      await loadMeetings();
+    } catch (error) {
+      setPageError(getError(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const endActiveChat = async (roomId: string) => {
+    if (!token) return;
+    setLoading(true); setPageError(null);
+    try {
+      if (hostSocketRef.current?.connected) {
+        hostSocketRef.current.emit("chat:end", { roomId });
+      }
+      const ended = await endHostChat(roomId, token).catch(() => null);
+      if (ended) setActiveChat(ended);
+      await loadMeetings();
+    } catch (error) {
+      setPageError(getError(error));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const emitHostTyping = (isTyping: boolean) => {
+    if (!activeChat || activeChat.status !== "active" || !hostSocketRef.current?.connected) return;
+    hostSocketRef.current.emit("chat:typing", { roomId: activeChat.roomId, isTyping });
+  };
+
+  const handleChatDraftChange = (value: string) => {
+    setChatDraft(value);
+    emitHostTyping(value.trim().length > 0);
+    if (chatTypingTimeoutRef.current) window.clearTimeout(chatTypingTimeoutRef.current);
+    if (value.trim().length > 0) {
+      chatTypingTimeoutRef.current = window.setTimeout(() => emitHostTyping(false), 1800);
+    }
+  };
+
+  const sendChatReply = async (event?: React.FormEvent) => {
+    event?.preventDefault();
+    if (!token || !activeChat || activeChat.status !== "active" || chatSending) return;
+    const text = chatDraft.trim();
+    if (!text) return;
+
+    setChatSending(true);
+    setPageError(null);
+    emitHostTyping(false);
+
+    try {
+      let sent: ChatMessage;
+      if (hostSocketRef.current?.connected) {
+        sent = await new Promise<ChatMessage>((resolve, reject) => {
+          hostSocketRef.current!.emit(
+            "chat:host-join",
+            { roomId: activeChat.roomId },
+            (joinRes?: { ok?: boolean; error?: { message?: string } }) => {
+              if (joinRes?.ok === false) {
+                reject(new Error(joinRes.error?.message || "Could not join chat room."));
+                return;
+              }
+              hostSocketRef.current!.emit(
+                "chat:message",
+                { roomId: activeChat.roomId, text },
+                (res: { ok?: boolean; data?: { message: ChatMessage }; error?: { message?: string } }) => {
+                  if (res?.ok === false || !res?.data?.message) {
+                    reject(new Error(res?.error?.message || "Could not send reply."));
+                  } else {
+                    resolve(res.data.message);
+                  }
+                },
+              );
+            },
+          );
+        });
+      } else {
+        const res = await sendHostChatMessage(activeChat.roomId, token, text);
+        sent = res.message;
+      }
+
+      setActiveChat((current) =>
+        current && current.roomId === activeChat.roomId
+          ? { ...current, messages: mergeChatMessages(current.messages, [sent]) }
+          : current,
+      );
+      setChatDraft("");
+    } catch (error) {
+      setPageError(error instanceof Error ? error.message : getError(error));
+    } finally {
+      setChatSending(false);
+    }
   };
 
   const toggleAvailability = async () => {
@@ -322,12 +644,12 @@ const AdminMeetPage = () => {
     if (kind === "audio") setMicEnabled(track.enabled); else setCameraEnabled(track.enabled);
   };
 
-  if (!token) return <main className="admin-meet-shell"><section className="admin-meet-card admin-meet-login"><span className="admin-meet-kicker">Private host access</span><h1>Admin meet</h1><p>Sign in to review visitor requests and join a call.</p><form onSubmit={login}><label htmlFor="admin-email">Email</label><input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /><label htmlFor="admin-password">Password</label><input id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />{loginError && <p className="admin-meet-error" role="alert">{loginError}</p>}<button className="admin-meet-primary" type="submit" disabled={loading}>{loading ? "Signing inâ€¦" : "Sign in"}</button></form><a href="/">Return to portfolio</a></section></main>;
+  if (!token) return <main className="admin-meet-shell"><section className="admin-meet-card admin-meet-login"><span className="admin-meet-kicker">Private host access</span><h1>Admin meet</h1><p>Sign in to review visitor requests, join calls, and reply to live chats.</p><form onSubmit={login}><label htmlFor="admin-email">Email</label><input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required /><label htmlFor="admin-password">Password</label><input id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />{loginError && <p className="admin-meet-error" role="alert">{loginError}</p>}<button className="admin-meet-primary" type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</button></form><a href="/">Return to portfolio</a></section></main>;
 
   return (
     <main className="admin-meet-shell">
       <header className="admin-meet-header">
-        <div><span className="admin-meet-kicker">Private host access</span><h1>Admin meet</h1><p>Accept a visitor request, then join the room.</p></div>
+        <div><span className="admin-meet-kicker">Private host access</span><h1>Admin meet</h1><p>Accept a visitor video call or live chat request, then respond right here.</p></div>
         <div className="admin-meet-header-actions">
           <button className={`admin-meet-availability ${hostAvailable ? "is-available" : ""}`} type="button" onClick={() => void toggleAvailability()} disabled={availabilityBusy}><span className="admin-meet-availability-dot" />{availabilityBusy ? "Updating…" : hostAvailable ? "Available" : "Unavailable"}</button>
           <button className="admin-meet-quiet" type="button" onClick={() => void testTelegram()}>Test Telegram</button>
@@ -345,11 +667,148 @@ const AdminMeetPage = () => {
         </form>
       </section>
       <div className="admin-meet-grid">
-        <section className="admin-meet-card">
-          <div className="admin-meet-section-heading"><h2>Incoming requests</h2><div className="admin-meet-section-actions"><button type="button" className="admin-meet-refresh" onClick={() => void loadMeetings()}>Refresh</button><button type="button" className="admin-meet-refresh admin-meet-danger-quiet" onClick={() => void rejectAllPending()} disabled={loading || !meetings.some((meeting) => meeting.status === "pending")}>Reject pending</button></div></div>
-          {meetings.length === 0 ? <p className="admin-meet-muted">No active visitor requests.</p> : <div className="admin-meet-list">{meetings.map((meeting) => <article className="admin-meet-request" key={meeting.roomId}><div><strong>{meeting.visitorName}</strong><span>{formatTime(meeting.createdAt)} · {meeting.status}</span>{meeting.visitorMessage && <p>{meeting.visitorMessage}</p>}</div><div className="admin-meet-actions">{meeting.status === "pending" && <><button type="button" className="admin-meet-primary" onClick={() => void accept(meeting)} disabled={loading || hostAvailability?.available === false}>Accept & join</button><button type="button" className="admin-meet-quiet" onClick={() => void reject(meeting)}>Reject</button></>}{meeting.status === "accepted" && <><button type="button" className="admin-meet-primary" onClick={() => void startCall(meeting)} disabled={loading}>Join call</button><button type="button" className="admin-meet-quiet" onClick={() => void openMeetingDetails(meeting)}>Details</button></>}</div></article>)}</div>}
-        </section>
-        {activeMeeting && <section className="admin-meet-card admin-meet-room"><div className="admin-meet-section-heading"><div><span className="admin-meet-kicker">Live room</span><h2>{activeMeeting.visitorName}</h2></div><span className="admin-meet-status">{connectionState}</span></div><div className="admin-meet-videos"><video ref={remoteVideoRef} autoPlay playsInline className="admin-meet-video" /><video ref={localVideoRef} autoPlay muted playsInline className="admin-meet-video admin-meet-video-local" /></div><div className="admin-meet-controls"><button type="button" onClick={() => toggleTrack("audio")}>{micEnabled ? "Mute mic" : "Unmute mic"}</button><button type="button" onClick={() => toggleTrack("video")}>{cameraEnabled ? "Turn camera off" : "Turn camera on"}</button><button type="button" className="admin-meet-end" onClick={() => void endCall()}>End call</button></div></section>}
+        <div className="admin-meet-queues">
+          <section className="admin-meet-card">
+            <div className="admin-meet-section-heading">
+              <h2>Live chats</h2>
+              <div className="admin-meet-section-actions">
+                <button type="button" className="admin-meet-refresh" onClick={() => void loadMeetings()}>Refresh</button>
+                <button type="button" className="admin-meet-refresh admin-meet-danger-quiet" onClick={() => void rejectAllPendingChats()} disabled={loading || !chats.some((chat) => chat.status === "pending")}>Reject pending</button>
+              </div>
+            </div>
+            {chats.length === 0 ? (
+              <p className="admin-meet-muted">No live chat requests yet.</p>
+            ) : (
+              <div className="admin-meet-list">
+                {chats.map((chat) => {
+                  const lastMessage = chat.messages[chat.messages.length - 1];
+                  const unread = unreadChatRooms[chat.roomId] ?? 0;
+                  const isSelected = activeChat?.roomId === chat.roomId;
+                  return (
+                    <article className={`admin-meet-request ${isSelected ? "is-selected" : ""}`} key={chat.roomId}>
+                      <div>
+                        <div className="admin-chat-item-title">
+                          <strong>{chat.visitorName}</strong>
+                          {chat.visitorOnline && <span className="admin-chat-online-pill">online</span>}
+                          {unread > 0 && <span className="admin-chat-unread-pill">{unread} new</span>}
+                        </div>
+                        <span>{formatTime(chat.createdAt)} · {chat.status}</span>
+                        {(lastMessage?.text || chat.visitorMessage) && (
+                          <p>{lastMessage?.text || chat.visitorMessage}</p>
+                        )}
+                      </div>
+                      <div className="admin-meet-actions">
+                        {chat.status === "pending" && (
+                          <>
+                            <button type="button" className="admin-meet-primary" onClick={() => void acceptChat(chat)} disabled={loading}>Accept &amp; chat</button>
+                            <button type="button" className="admin-meet-quiet" onClick={() => void rejectChat(chat)}>Reject</button>
+                          </>
+                        )}
+                        {chat.status === "active" && (
+                          <>
+                            <button type="button" className="admin-meet-primary" onClick={() => void openChatRoom(chat)}>Open chat</button>
+                            <button type="button" className="admin-meet-quiet admin-meet-danger-quiet" onClick={() => void endActiveChat(chat.roomId)}>End</button>
+                          </>
+                        )}
+                        {chat.status !== "pending" && chat.status !== "active" && (
+                          <button type="button" className="admin-meet-quiet" onClick={() => void openChatRoom(chat)}>Transcript</button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="admin-meet-card">
+            <div className="admin-meet-section-heading"><h2>Video call requests</h2><div className="admin-meet-section-actions"><button type="button" className="admin-meet-refresh" onClick={() => void loadMeetings()}>Refresh</button><button type="button" className="admin-meet-refresh admin-meet-danger-quiet" onClick={() => void rejectAllPending()} disabled={loading || !meetings.some((meeting) => meeting.status === "pending")}>Reject pending</button></div></div>
+            {meetings.length === 0 ? <p className="admin-meet-muted">No active visitor requests.</p> : <div className="admin-meet-list">{meetings.map((meeting) => <article className="admin-meet-request" key={meeting.roomId}><div><strong>{meeting.visitorName}</strong><span>{formatTime(meeting.createdAt)} · {meeting.status}</span>{meeting.visitorMessage && <p>{meeting.visitorMessage}</p>}</div><div className="admin-meet-actions">{meeting.status === "pending" && <><button type="button" className="admin-meet-primary" onClick={() => void accept(meeting)} disabled={loading || hostAvailability?.available === false}>Accept &amp; join</button><button type="button" className="admin-meet-quiet" onClick={() => void reject(meeting)}>Reject</button></>}{meeting.status === "accepted" && <><button type="button" className="admin-meet-primary" onClick={() => void startCall(meeting)} disabled={loading}>Join call</button><button type="button" className="admin-meet-quiet" onClick={() => void openMeetingDetails(meeting)}>Details</button></>}</div></article>)}</div>}
+          </section>
+        </div>
+
+        {(activeChat || activeMeeting) && (
+          <div className="admin-meet-workspace">
+            {activeChat && (
+              <section className="admin-meet-card admin-chat-room">
+                <div className="admin-meet-section-heading">
+                  <div>
+                    <span className="admin-meet-kicker">
+                      Live chat · {activeChat.visitorOnline ? "Visitor online" : "Visitor offline"}
+                    </span>
+                    <h2>{activeChat.visitorName}</h2>
+                  </div>
+                  <div className="admin-meet-actions">
+                    <span className="admin-meet-status">{activeChat.status}</span>
+                    {activeChat.status === "pending" && (
+                      <button type="button" className="admin-meet-primary" onClick={() => void acceptChat(activeChat)} disabled={loading}>
+                        Accept &amp; chat
+                      </button>
+                    )}
+                    {activeChat.status === "active" && (
+                      <button type="button" className="admin-meet-end-pill" onClick={() => void endActiveChat(activeChat.roomId)} disabled={loading}>
+                        End chat
+                      </button>
+                    )}
+                    <button type="button" className="admin-meet-refresh" onClick={() => setActiveChat(null)}>
+                      Close
+                    </button>
+                  </div>
+                </div>
+
+                <div className="admin-chat-messages" role="log" aria-live="polite">
+                  {activeChat.messages.length === 0 ? (
+                    <p className="admin-meet-muted">No messages yet. Say hello to {activeChat.visitorName}.</p>
+                  ) : (
+                    activeChat.messages.map((msg) => (
+                      <div className={`admin-chat-bubble-row is-${msg.sender}`} key={msg.id}>
+                        <div className={`admin-chat-bubble is-${msg.sender}`}>
+                          <div className="admin-chat-bubble-meta">
+                            <span>{msg.sender === "host" ? "YOU" : activeChat.visitorName}</span>
+                            <time dateTime={msg.createdAt}>{formatTime(msg.createdAt)}</time>
+                          </div>
+                          <p>{msg.text}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {visitorTyping && <div className="admin-chat-typing">{activeChat.visitorName} is typing…</div>}
+                  <div ref={chatMessagesEndRef} />
+                </div>
+
+                {activeChat.status === "active" ? (
+                  <form className="admin-chat-composer" onSubmit={sendChatReply}>
+                    <textarea
+                      value={chatDraft}
+                      onChange={(event) => handleChatDraftChange(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.shiftKey) {
+                          event.preventDefault();
+                          void sendChatReply();
+                        }
+                      }}
+                      placeholder={`Reply to ${activeChat.visitorName}… (Enter to send)`}
+                      maxLength={2000}
+                      rows={2}
+                      disabled={chatSending}
+                    />
+                    <button type="submit" className="admin-meet-primary" disabled={chatSending || !chatDraft.trim()}>
+                      {chatSending ? "Sending…" : "Send"}
+                    </button>
+                  </form>
+                ) : (
+                  <p className="admin-meet-muted admin-chat-closed-note">
+                    {activeChat.status === "pending"
+                      ? "Accept this chat request to start replying live."
+                      : `This chat is ${activeChat.status}.`}
+                  </p>
+                )}
+              </section>
+            )}
+
+            {activeMeeting && <section className="admin-meet-card admin-meet-room"><div className="admin-meet-section-heading"><div><span className="admin-meet-kicker">Live room</span><h2>{activeMeeting.visitorName}</h2></div><span className="admin-meet-status">{connectionState}</span></div><div className="admin-meet-videos"><video ref={remoteVideoRef} autoPlay playsInline className="admin-meet-video" /><video ref={localVideoRef} autoPlay muted playsInline className="admin-meet-video admin-meet-video-local" /></div><div className="admin-meet-controls"><button type="button" onClick={() => toggleTrack("audio")}>{micEnabled ? "Mute mic" : "Unmute mic"}</button><button type="button" onClick={() => toggleTrack("video")}>{cameraEnabled ? "Turn camera off" : "Turn camera on"}</button><button type="button" className="admin-meet-end" onClick={() => void endCall()}>End call</button></div></section>}
+          </div>
+        )}
       </div>
     </main>
   );
