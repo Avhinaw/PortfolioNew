@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
+import {
+  MdArrowBack,
+  MdArrowForward,
+  MdBolt,
+  MdCheckCircle,
+  MdClose,
+  MdPlayArrow,
+  MdZoomIn,
+} from "react-icons/md";
 import {
   getSmoothScrollY,
   isSmoothScrollActive,
-  smoothScrollTo,
   subscribeSmoothScroll,
 } from "../services/smoothScroll";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
@@ -17,11 +24,19 @@ type WorkflowImage = {
   variant?: "wide" | "portrait";
 };
 
+type WorkflowReceipt = {
+  label: string;
+  value: string;
+};
+
 type Workflow = {
   category: string;
+  vibeBadge: string;
   title: string;
   description: string;
+  genzTagline: string;
   tools: string[];
+  receipts: WorkflowReceipt[];
   steps: Array<{ title: string; detail: string }>;
   images?: WorkflowImage[];
   consentBranches?: Array<{ title: string; detail: string; tags: string; allowed: boolean }>;
@@ -29,50 +44,71 @@ type Workflow = {
 
 const workflows: Workflow[] = [
   {
-    category: "APK Build Automation",
-    title: "Implemented CI/CD Pipeline for Android APK Build Automation",
-    description: "This workflow automates the process of building Android APKs using GitHub Actions, Docker, and the Android SDK. It streamlines the build process, ensuring that APKs are compiled and deployed efficiently.",
+    category: "CI/CD // NO MANUAL L'S",
+    vibeBadge: "AFK COMPILER ⚡",
+    title: "Auto-Cooking Android APKs",
+    description: "User clicks one button, Docker + GitHub Actions lock in and compile the whole React Native APK while we touch grass.",
+    genzTagline: "Zero manual Gradle pain. Trigger, cook, drop the APK link.",
     tools: ["GitHub Actions", "Docker", "Android SDK", "Gradle"],
+    receipts: [
+      { label: "HUMAN CLICKS", value: "1 TOTAL" },
+      { label: "BUILD ENV", value: "DOCKERIZED" },
+      { label: "DELIVERY", value: "AUTO-PING" },
+    ],
     steps: [
-      { title: "Trigger", detail: "A User submits request for apk build via site" },
-      { title: "Compile", detail: "Started react-native build process" },
-      { title: "Deploy", detail: "Deploy the built APK to the target platform" },
-      { title: "Notify and Download", detail: "Send notification to user with download link" },
+      { title: "Drop the Request", detail: "User smashes build on the site — webhook wakes up instantly." },
+      { title: "Let Gradle Cook", detail: "Docker + Android SDK spin up and compile the React Native bundle." },
+      { title: "Yeet to Target", detail: "Freshly signed APK deploys straight to the release bucket. Zero drama." },
+      { title: "Ping & Download", detail: "User gets an instant alert with a ready-to-install APK link." },
     ],
   },
   {
-    category: "AI PRODUCT FLOW",
-    title: "From idea to itinerary",
-    description: "Turn a few trip preferences into a useful travel plan.",
-    tools: ["React", "AI", "Travel data"],
+    category: "AI // MAIN CHARACTER TRIP",
+    vibeBadge: "NO 47 TABS ✈️",
+    title: "Idea to Full Trip Plan",
+    description: "Spill chaotic destination vibes and dates — the AI flow shapes them into a clean, explore-ready itinerary in seconds.",
+    genzTagline: "From 'we should go somewhere' to an actual locked-in itinerary.",
+    tools: ["React", "AI", "Travel Data"],
+    receipts: [
+      { label: "TABS SAVED", value: "47+ CLOSED" },
+      { label: "VIBE CHECK", value: "PASSED" },
+      { label: "OUTPUT", value: "READY TO BOOK" },
+    ],
     steps: [
-      { title: "Collect", detail: "Destination, dates, and interests" },
-      { title: "Generate", detail: "Shape preferences into a trip plan" },
-      { title: "Present", detail: "Show a plan ready to explore" },
+      { title: "Spill the Vibes", detail: "Collect destination, dates, budget, and chaotic side-quest interests." },
+      { title: "AI Cooks the Route", detail: "LLM flow turns raw moodboards into a realistic day-by-day route." },
+      { title: "Serve the Plan", detail: "Drops clean, clickable trip cards ready to explore immediately." },
     ],
   },
   {
-    category: "CLINIKO + GOHIGHLEVEL",
-    title: "Patient sync & consent routing",
-    description: "Scheduled Cliniko patient updates are deduplicated and enriched before GoHighLevel contacts are created or updated, with consent handled by a separate tag workflow.",
+    category: "N8N // ZERO DUPE ERA",
+    vibeBadge: "DATA GLOW-UP 🧠",
+    title: "Patient Sync & Consent Flow",
+    description: "Scheduled n8n cron grabs Cliniko patients, deletes the clones, stacks clinic + appointment lore, and keeps marketing DND strictly legal.",
+    genzTagline: "Deduplicated contacts, enriched lore, and respectful DND routing.",
     tools: ["Cliniko", "n8n", "GoHighLevel", "Email DND", "SMS DND"],
+    receipts: [
+      { label: "CLONE RECORDS", value: "DELETED" },
+      { label: "LORE ADDED", value: "CLINIC + VISITS" },
+      { label: "DND SAFETY", value: "LOCKED IN" },
+    ],
     steps: [
-      { title: "Schedule & fetch updates", detail: "A schedule trigger runs two Cliniko patient queries, then splits their results for processing." },
-      { title: "Merge & deduplicate", detail: "Append both result sets, remove duplicate patients, and prepare a consistent patient record." },
-      { title: "Enrich patient details", detail: "Add clinic and latest-practitioner details, then count completed appointments and capture the last-seen location." },
-      { title: "Match & sync contacts", detail: "Filter patients without a GoHighLevel identifier, then create or update the matching contact." },
+      { title: "Cron Wakes Up", detail: "Schedule trigger fires two Cliniko queries and splits the payload." },
+      { title: "Bye-Bye Clones", detail: "Appends both streams and deduplicates repeat patients. Clean records only." },
+      { title: "Stack the Lore", detail: "Attaches clinic, latest practitioner, visit count & last-seen spot." },
+      { title: "Sync to GHL", detail: "Filters missing GoHighLevel IDs, then creates or updates contacts." },
     ],
     consentBranches: [
       {
-        title: "Email marketing consent given",
-        detail: "Allow marketing email by turning off Email DND. Change SMS DND only when separate SMS consent allows it.",
-        tags: "Add: accepted_email_marketing · Remove: email opt-out · Check SMS consent separately",
+        title: "Said Yes ✅",
+        detail: "Email DND stays OFF. SMS DND only flips if separate SMS opt-in says green light.",
+        tags: "+ accepted_email_marketing · - email opt-out",
         allowed: true,
       },
       {
-        title: "Email marketing consent not given",
-        detail: "Turn on Email DND and do not send marketing email. Keep SMS DND on unless separately subscribed.",
-        tags: "Add: email opt-out · Remove: accepted_email_marketing · Check SMS consent separately",
+        title: "No Spam Zone 🚫",
+        detail: "Email DND locks ON immediately. Zero unsolicited blasts. SMS stays chill unless subscribed.",
+        tags: "+ email opt-out · - accepted_email_marketing",
         allowed: false,
       },
     ],
@@ -80,13 +116,13 @@ const workflows: Workflow[] = [
       {
         src: clinikoSyncImage,
         alt: "Scheduled n8n workflow fetching Cliniko patient records, merging and deduplicating results, enriching them with clinic, practitioner and appointment data, then creating or updating GoHighLevel contacts.",
-        caption: "Scheduled Cliniko sync with deduplication, patient enrichment and GoHighLevel contact updates",
+        caption: "n8n cron: Cliniko fetch → dedupe → lore enrich → GHL sync",
         variant: "wide",
       },
       {
         src: consentTagsImage,
         alt: "GoHighLevel automation checking email marketing consent and adding or removing tags based on the consent value.",
-        caption: "GoHighLevel consent check and tag updates",
+        caption: "GHL consent gatekeeper & DND tag swap",
         variant: "portrait",
       },
     ],
@@ -117,8 +153,14 @@ type WorkflowMetrics = {
 };
 
 const WorkflowShowcase = () => {
-  const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [zoomedImage, setZoomedImage] = useState<WorkflowImage | null>(null);
+  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [simRunning, setSimRunning] = useState(false);
+  const [simDone, setSimDone] = useState(false);
+
+  const selectedWorkflow = selectedIndex !== null ? workflows[selectedIndex] : null;
+  const simTimerRef = useRef<number | undefined>(undefined);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -317,7 +359,7 @@ const WorkflowShowcase = () => {
         zoomedImageRef.current = null;
         setZoomedImage(null);
       } else {
-        setSelectedWorkflow(null);
+        setSelectedIndex(null);
       }
     };
 
@@ -332,14 +374,60 @@ const WorkflowShowcase = () => {
   }, [selectedWorkflow]);
 
   useEffect(() => {
+    return () => {
+      if (simTimerRef.current) window.clearInterval(simTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!zoomedImage) return;
     imageCloseButtonRef.current?.focus();
     return () => imageTriggerRef.current?.focus();
   }, [zoomedImage]);
 
-  const openWorkflow = (workflow: Workflow, trigger: HTMLElement) => {
+  const resetSimulation = () => {
+    if (simTimerRef.current) {
+      window.clearInterval(simTimerRef.current);
+      simTimerRef.current = undefined;
+    }
+    setSimRunning(false);
+    setSimDone(false);
+    setActiveStepIndex(0);
+  };
+
+  const openWorkflow = (index: number, trigger: HTMLElement) => {
     triggerRef.current = trigger;
-    setSelectedWorkflow(workflow);
+    resetSimulation();
+    setSelectedIndex(index);
+  };
+
+  const switchWorkflow = (direction: -1 | 1) => {
+    if (selectedIndex === null) return;
+    resetSimulation();
+    setSelectedIndex((selectedIndex + direction + workflows.length) % workflows.length);
+  };
+
+  const runSimulation = () => {
+    if (!selectedWorkflow || simRunning) return;
+    if (simTimerRef.current) window.clearInterval(simTimerRef.current);
+    const totalSteps = selectedWorkflow.steps.length;
+    setSimDone(false);
+    setSimRunning(true);
+    setActiveStepIndex(0);
+
+    let current = 0;
+    simTimerRef.current = window.setInterval(() => {
+      current += 1;
+      if (current >= totalSteps) {
+        window.clearInterval(simTimerRef.current);
+        simTimerRef.current = undefined;
+        setActiveStepIndex(totalSteps - 1);
+        setSimRunning(false);
+        setSimDone(true);
+        return;
+      }
+      setActiveStepIndex(current);
+    }, 520);
   };
 
   const openImageViewer = (image: WorkflowImage, trigger: HTMLButtonElement) => {
@@ -351,10 +439,6 @@ const WorkflowShowcase = () => {
   const closeImageViewer = () => {
     zoomedImageRef.current = null;
     setZoomedImage(null);
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    smoothScrollTo(`#${sectionId}`, { duration: 1.05 });
   };
 
   const portalTarget =
@@ -382,7 +466,7 @@ const WorkflowShowcase = () => {
                 type="button"
                 aria-haspopup="dialog"
                 aria-label={`Open ${workflow.category.toLowerCase()} workflow folder`}
-                onClick={(event) => openWorkflow(workflow, event.currentTarget)}
+                onClick={(event) => openWorkflow(index, event.currentTarget)}
                 style={{ "--workflow-index": index } as React.CSSProperties}
                 data-active={index === 1 ? "true" : "false"}
               >
@@ -439,136 +523,281 @@ const WorkflowShowcase = () => {
         </div>
       </div>
 
-      {selectedWorkflow && portalTarget && createPortal(
+      {selectedWorkflow && selectedIndex !== null && portalTarget && createPortal(
         <div
-          className="workflow-dialog-backdrop"
+          className="workflow-cards-backdrop"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedWorkflow(null);
+            if (event.target === event.currentTarget) {
+              resetSimulation();
+              setSelectedIndex(null);
+            }
           }}
         >
-          <section
-            className="workflow-dialog"
+          <div
+            className="workflow-cards-shell"
             role="dialog"
             aria-modal={zoomedImage ? undefined : true}
-            aria-labelledby="workflow-dialog-title"
-            aria-describedby="workflow-dialog-description"
+            aria-labelledby="workflow-burst-title"
+            aria-describedby="workflow-burst-description"
             aria-hidden={zoomedImage ? true : undefined}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                resetSimulation();
+                setSelectedIndex(null);
+              }
+            }}
           >
-            <div className="workflow-dialog-commandbar">
-              <div className="workflow-dialog-command-path">
-                <MdSearch aria-hidden="true" />
-                <span>WORKFLOW CONSOLE</span>
-                <span className="workflow-dialog-command-divider" aria-hidden="true">/</span>
-                <strong>{selectedWorkflow.category}</strong>
-              </div>
-              <span className="workflow-dialog-escape"><kbd>ESC</kbd> CLOSE</span>
-            </div>
-
-            <nav className="workflow-dialog-nav" aria-label="Workflow sections">
-              <button type="button" onClick={() => scrollToSection("workflow-dialog-sequence")}>
-                <span>01</span> Sequence
-              </button>
-              {selectedWorkflow.consentBranches && (
-                <button type="button" onClick={() => scrollToSection("workflow-dialog-consent")}>
-                  <span>02</span> Consent
+            <div className="workflow-cards-topbar">
+              <div className="workflow-cards-switcher">
+                <button
+                  type="button"
+                  className="workflow-burst-switch"
+                  onClick={() => switchWorkflow(-1)}
+                  aria-label="Previous workflow"
+                >
+                  <MdArrowBack aria-hidden="true" />
                 </button>
-              )}
-              {selectedWorkflow.images && (
-                <button type="button" onClick={() => scrollToSection("workflow-dialog-illustrations")}>
-                  <span>{selectedWorkflow.consentBranches ? "03" : "02"}</span> Illustrations
+                <span className="workflow-cards-counter">
+                  FLOW {String(selectedIndex + 1).padStart(2, "0")} / {String(workflows.length).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  className="workflow-burst-switch"
+                  onClick={() => switchWorkflow(1)}
+                  aria-label="Next workflow"
+                >
+                  <MdArrowForward aria-hidden="true" />
                 </button>
-              )}
-              <button type="button" onClick={() => scrollToSection("workflow-dialog-tools")}>
-                <span>{selectedWorkflow.images ? "04" : selectedWorkflow.consentBranches ? "03" : "02"}</span> Tools
-              </button>
-            </nav>
-
-            <div className="workflow-dialog-header">
-              <div>
-                <p className="workflow-showcase-kicker">ACTIVE WORKFLOW</p>
-                <h2 id="workflow-dialog-title">{selectedWorkflow.title}</h2>
-                <p id="workflow-dialog-description">{selectedWorkflow.description}</p>
               </div>
+
               <button
                 ref={closeButtonRef}
-                className="workflow-dialog-close"
+                className="workflow-burst-close"
                 type="button"
-                aria-label="Close workflow"
-                onClick={() => setSelectedWorkflow(null)}
+                aria-label="Close workflow cards"
+                onClick={() => {
+                  resetSimulation();
+                  setSelectedIndex(null);
+                }}
               >
+                <span>ESC</span>
                 <MdClose aria-hidden="true" />
               </button>
             </div>
 
-            <div className="workflow-dialog-flow" id="workflow-dialog-sequence">
-              <p className="workflow-dialog-label">WORKFLOW SEQUENCE</p>
-              <ol className="workflow-steps">
-                {selectedWorkflow.steps.map((step, index) => (
-                  <li
-                    className="workflow-step"
-                    key={step.title}
-                    style={{ "--step-index": index } as React.CSSProperties}
-                  >
-                    <span className="workflow-step-marker" aria-hidden="true">{index + 1}</span>
-                    <span className="workflow-step-copy">
-                      <strong>{step.title}</strong>
-                      <small>{step.detail}</small>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <div className="workflow-cards-grid" key={selectedWorkflow.title}>
+              {/* Card 01: Gen-Z Vibe / TL;DR */}
+              <article
+                className="workflow-burst-card workflow-burst-card--vibe"
+                style={
+                  {
+                    "--burst-index": 0,
+                    "--burst-x": "38px",
+                    "--burst-y": "34px",
+                    "--burst-from-rot": "-6deg",
+                    "--card-tilt": "-1.1deg",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="workflow-burst-card-head">
+                  <span className="workflow-burst-card-num">01 // THE VIBE</span>
+                  <span className="workflow-burst-pill">{selectedWorkflow.vibeBadge}</span>
+                </div>
+                <p className="workflow-burst-kicker">{selectedWorkflow.category}</p>
+                <h2 id="workflow-burst-title">{selectedWorkflow.title}</h2>
+                <p id="workflow-burst-description" className="workflow-burst-desc">
+                  {selectedWorkflow.description}
+                </p>
+                <div className="workflow-burst-callout">
+                  <MdBolt aria-hidden="true" />
+                  <span>{selectedWorkflow.genzTagline}</span>
+                </div>
+              </article>
 
-            {selectedWorkflow.consentBranches && (
-              <div className="workflow-consent" id="workflow-dialog-consent">
-                <p className="workflow-dialog-label">CONSENT-BASED ROUTING</p>
-                <div className="workflow-consent-grid">
-                  {selectedWorkflow.consentBranches.map((branch) => (
-                    <article
-                      className={`workflow-consent-branch ${branch.allowed ? "is-allowed" : "is-blocked"}`}
-                      key={branch.title}
-                    >
-                      <strong>{branch.title}</strong>
-                      <p>{branch.detail}</p>
-                      <small>{branch.tags}</small>
-                    </article>
+              {/* Card 02: How It Cooks (Interactive Steps) */}
+              <article
+                className="workflow-burst-card workflow-burst-card--steps"
+                style={
+                  {
+                    "--burst-index": 1,
+                    "--burst-x": "-38px",
+                    "--burst-y": "34px",
+                    "--burst-from-rot": "6deg",
+                    "--card-tilt": "1deg",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="workflow-burst-card-head">
+                  <span className="workflow-burst-card-num">02 // HOW IT COOKS</span>
+                  <span className="workflow-burst-pill">{selectedWorkflow.steps.length} MOVES</span>
+                </div>
+                <ol className="workflow-burst-steps">
+                  {selectedWorkflow.steps.map((step, index) => {
+                    const isActive = index === activeStepIndex;
+                    const isCompleted = simDone || (simRunning && index < activeStepIndex);
+                    return (
+                      <li key={step.title}>
+                        <button
+                          type="button"
+                          className={`workflow-burst-step-btn ${isActive ? "is-active" : ""} ${isCompleted ? "is-done" : ""}`}
+                          onClick={() => setActiveStepIndex(index)}
+                        >
+                          <span className="workflow-burst-step-idx">
+                            {isCompleted ? <MdCheckCircle aria-hidden="true" /> : `0${index + 1}`}
+                          </span>
+                          <span className="workflow-burst-step-copy">
+                            <strong>{step.title}</strong>
+                            <small>{step.detail}</small>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </article>
+
+              {/* Card 03: Stack & Receipts */}
+              <article
+                className="workflow-burst-card workflow-burst-card--stack"
+                style={
+                  {
+                    "--burst-index": 2,
+                    "--burst-x": "38px",
+                    "--burst-y": "-26px",
+                    "--burst-from-rot": "5deg",
+                    "--card-tilt": "0.85deg",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="workflow-burst-card-head">
+                  <span className="workflow-burst-card-num">03 // STACK &amp; RECEIPTS</span>
+                  <span className="workflow-burst-pill">NO FLUFF</span>
+                </div>
+
+                <div className="workflow-burst-receipts">
+                  {selectedWorkflow.receipts.map((item) => (
+                    <div className="workflow-burst-stat" key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.value}</strong>
+                    </div>
                   ))}
                 </div>
-              </div>
-            )}
 
-            {selectedWorkflow.images && (
-              <div className="workflow-dialog-illustrations" id="workflow-dialog-illustrations">
-                <p className="workflow-dialog-label">WORKFLOW ILLUSTRATIONS</p>
-                <div className="workflow-illustration-grid">
-                  {selectedWorkflow.images.map((image) => (
-                    <figure
-                      className={`workflow-illustration ${image.variant === "wide" ? "is-wide" : "is-portrait"}`}
-                      key={image.src}
-                    >
-                      <button
-                        className="workflow-illustration-trigger"
-                        type="button"
-                        aria-label={`View larger image: ${image.caption}`}
-                        onClick={(event) => openImageViewer(image, event.currentTarget)}
+                {selectedWorkflow.consentBranches && (
+                  <div className="workflow-burst-branches">
+                    {selectedWorkflow.consentBranches.map((branch) => (
+                      <div
+                        className={`workflow-burst-branch ${branch.allowed ? "is-allowed" : "is-blocked"}`}
+                        key={branch.title}
                       >
-                        <img src={image.src} alt={image.alt} />
-                      </button>
-                      <figcaption>{image.caption}</figcaption>
-                    </figure>
+                        <strong>{branch.title}</strong>
+                        <p>{branch.detail}</p>
+                        <small>{branch.tags}</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="workflow-burst-tools" aria-label="Workflow technologies">
+                  {selectedWorkflow.tools.map((tool) => (
+                    <span key={tool}>{tool}</span>
                   ))}
                 </div>
-              </div>
-            )}
+              </article>
 
-            <div className="workflow-dialog-tools" id="workflow-dialog-tools">
-              <p className="workflow-dialog-label">TOOLS IN THE FLOW</p>
-              <div className="workflow-tools" aria-label="Workflow technologies">
-                {selectedWorkflow.tools.map((tool) => <span key={tool}>{tool}</span>)}
-              </div>
+              {/* Card 04: Visual Receipts OR Live Flow Runner */}
+              <article
+                className="workflow-burst-card workflow-burst-card--lab"
+                style={
+                  {
+                    "--burst-index": 3,
+                    "--burst-x": "-38px",
+                    "--burst-y": "-26px",
+                    "--burst-from-rot": "-5deg",
+                    "--card-tilt": "-1deg",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="workflow-burst-card-head">
+                  <span className="workflow-burst-card-num">
+                    {selectedWorkflow.images ? "04 // SCREENSHOT RECEIPTS" : "04 // LIVE VIBE RUNNER"}
+                  </span>
+                  <span className="workflow-burst-pill">
+                    {selectedWorkflow.images ? "TAP TO ZOOM" : simDone ? "SHIPPED FR 🔥" : simRunning ? "COOKING..." : "INTERACTIVE"}
+                  </span>
+                </div>
+
+                {selectedWorkflow.images ? (
+                  <div className="workflow-burst-gallery">
+                    {selectedWorkflow.images.map((image) => (
+                      <figure
+                        className={`workflow-burst-shot ${image.variant === "portrait" ? "is-portrait" : ""}`}
+                        key={image.src}
+                      >
+                        <button
+                          type="button"
+                          className="workflow-burst-shot-btn"
+                          aria-label={`View larger image: ${image.caption}`}
+                          onClick={(event) => openImageViewer(image, event.currentTarget)}
+                        >
+                          <img src={image.src} alt={image.alt} />
+                          <span className="workflow-burst-zoom-chip" aria-hidden="true">
+                            <MdZoomIn /> ZOOM
+                          </span>
+                        </button>
+                        <figcaption>{image.caption}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="workflow-burst-runner">
+                    <div className="workflow-burst-terminal">
+                      <div className="workflow-burst-terminal-bar" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                        <small>flow-runner.sh</small>
+                      </div>
+                      <div className="workflow-burst-terminal-body">
+                        <p className="is-cmd">$ run &quot;{selectedWorkflow.title.toLowerCase()}&quot;</p>
+                        {selectedWorkflow.steps.map((step, idx) => {
+                          const active = (simRunning || simDone) && idx === activeStepIndex;
+                          const passed = simDone || (simRunning && idx < activeStepIndex);
+                          return (
+                            <p
+                              key={step.title}
+                              className={`workflow-burst-log ${active ? "is-active" : ""} ${passed ? "is-passed" : ""}`}
+                            >
+                              <span>{passed ? "✓" : active ? "▶" : "·"}</span>
+                              <span>{step.title}</span>
+                              {active && !simDone && <em>cooking…</em>}
+                              {passed && <em>done</em>}
+                            </p>
+                          );
+                        })}
+                        {simDone && (
+                          <p className="workflow-burst-done">
+                            ✨ zero errors. straight to prod, no cap.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="workflow-cook-btn"
+                      onClick={runSimulation}
+                      disabled={simRunning}
+                    >
+                      <MdPlayArrow aria-hidden="true" />
+                      <span>{simRunning ? "Letting it cook…" : simDone ? "Run it back ↻" : "Cook this flow ⚡"}</span>
+                    </button>
+                  </div>
+                )}
+              </article>
             </div>
-          </section>
+          </div>
         </div>,
         portalTarget,
       )}

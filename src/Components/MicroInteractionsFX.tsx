@@ -3,6 +3,9 @@ import { useEffect } from "react";
 const SPOTLIGHT_SURFACE_SELECTOR = [
   ".project-box",
   ".workflow-folder",
+  ".workflow-burst-card",
+  ".live-chat-burst-card",
+  ".video-call-burst-card",
   ".spidey-tracker-detail",
   ".cat-council-card",
   ".hire-me-banner",
@@ -24,6 +27,17 @@ const TAPPABLE_CONTROL_SELECTOR = [
   ".hire-me-secondary",
   ".portfolio-footer-cta",
   ".video-call-launcher",
+  ".video-call-button",
+  ".video-call-topic-chip",
+  ".video-call-modal-close",
+  ".live-chat-starter-chip",
+  ".live-chat-primary-btn",
+  ".live-chat-quiet-btn",
+  ".live-chat-send-btn",
+  ".live-chat-close-btn",
+  ".workflow-cook-btn",
+  ".workflow-burst-switch",
+  ".workflow-burst-close",
   ".floating-header-layer button",
 ].join(", ");
 

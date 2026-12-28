@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import {
+  MdCallEnd,
+  MdClose,
+  MdMailOutline,
+  MdMic,
+  MdMicOff,
+  MdVideocam,
+  MdVideocamOff,
+  MdVideoCall,
+} from "react-icons/md";
 import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
 import catFlowersGif from "../assets/gifs/cat-flowers-cat-flower.gif";
 import glaringCatGif from "../assets/gifs/glaring-cat.gif";
@@ -29,6 +39,13 @@ const POLL_INTERVAL_MS = 4000;
 const tokenKey = "portfolio-video-call-token";
 const roomKey = "portfolio-video-call-room";
 const socketUrl = getSocketUrl();
+
+const CALL_TOPICS = [
+  "Hiring / full-time role fit 💼",
+  "Freelance / product build 🚀",
+  "Quick 5-min tech vibe check ☕",
+  "Collab on AI / Web3 / n8n ⚡",
+];
 
 function formatCountdown(ms: number): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -301,20 +318,548 @@ const VideoCallWidget = () => {
         <span className="video-call-launcher__pulse" aria-hidden="true" />
         <span><strong>Let’s talk</strong><small>Video call</small></span>
       </button>
-      {isOpen && <div className="video-call-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsOpen(false); }}>
-      <section className="video-call-widget" role="dialog" aria-modal="true" aria-labelledby="video-call-heading">
-        <button type="button" className="video-call-modal-close" onClick={() => setIsOpen(false)} aria-label="Close video call dialog">×</button>
-      <div className="video-call-widget__eyebrow">Open to a quick conversation</div>
-      <div className="video-call-widget__header"><div><h2 id="video-call-heading">Let’s talk face to face.</h2><p>Request a private video call with Abhinav—no account needed.</p></div><span className={`availability-dot ${availability?.available && !availability.busy ? "is-live" : ""}`} aria-label={unavailable ? "Currently unavailable" : "Availability unknown"} /></div>
-      {state === "closed" && <div className="video-call-widget__closed"><div className="video-call-closed-copy"><img src={unavailable ? glaringCatGif : catFlowersGif} alt={unavailable ? "Cat glaring while Abhinav is busy" : "Cat holding a flower"} className="video-call-closed-gif" /><p className="availability-copy">{availabilityLoading ? "Checking availability…" : unavailable ? availability?.busy ? "Abhinav is currently on another call (probably debugging prod)." : "Abhinav is unavailable right now (probably debugging prod)." : availability ? "Abhinav is available for a call." : "Check availability before requesting."}</p></div><button type="button" className="video-call-button" onClick={() => { setState("form"); setError(null); }} disabled={unavailable || availabilityLoading}>{unavailable ? "Unavailable right now" : "Request a video call"}</button></div>}
-      {state === "form" && <form className="video-call-form" onSubmit={submitRequest}><label htmlFor="visitor-name">Your name <span>*</span></label><input id="visitor-name" value={visitorName} onChange={(event) => setVisitorName(event.target.value)} maxLength={80} autoComplete="name" required /><label htmlFor="visitor-message">What would you like to discuss? <small>Optional</small></label><textarea id="visitor-message" value={visitorMessage} onChange={(event) => setVisitorMessage(event.target.value)} maxLength={500} rows={4} /><div className="video-call-form__actions"><button type="button" className="video-call-button video-call-button--quiet" onClick={reset}>Back</button><button type="submit" className="video-call-button" disabled={busy}>{busy ? "Sending…" : "Request a call"}</button></div></form>}
-      {state === "waiting" && <div className="video-call-status"><div className="video-call-gif-row"><img src={flowersCatGif} alt="Cute cat holding flowers while waiting" className="video-call-gif" /><div><span className="status-kicker">Request sent</span><h3>Abhinav has been notified.</h3></div></div><p>Thanks, {visitorName || "there"}. Please wait up to <strong>7 minutes</strong> for Abhinav to join.</p><div className="waiting-countdown" aria-live="polite">{remaining > 0 ? `${formatCountdown(remaining)} remaining` : "7 minutes have passed"}</div><p className="video-call-status__detail">Current status: <strong>{statusLabel(status)}</strong></p>{error && <p className="video-call-error" role="alert">{error}</p>}<button type="button" className="video-call-button video-call-button--quiet" onClick={() => void cancelRequest()} disabled={busy}>{busy ? "Cancelling…" : remaining > 0 ? "Cancel request" : "Leave waiting room"}</button></div>}
-      {state === "call" && <div className="video-call-room"><div className="video-call-room__top"><div><span className="status-kicker">Live call</span><p>{connectionState}</p></div><span className="video-call-room__status" aria-live="polite">{statusLabel(status)}</span></div><div className="video-call-videos"><video ref={remoteVideoRef} autoPlay playsInline className="video-call-video video-call-video--remote" /><video ref={localVideoRef} autoPlay muted playsInline className="video-call-video video-call-video--local" /></div>{error && <p className="video-call-error" role="alert">{error}</p>}<div className="video-call-controls"><button type="button" onClick={toggleMic} aria-pressed={!micEnabled}>{micEnabled ? "Mute mic" : "Unmute mic"}</button><button type="button" onClick={toggleCamera} aria-pressed={!cameraEnabled}>{cameraEnabled ? "Turn camera off" : "Turn camera on"}</button><button type="button" className="video-call-control--end" onClick={endCall}>End call</button></div></div>}
-      {state === "finished" && <div className="video-call-status"><div className="video-call-gif-row"><img src={flowersCatGif} alt="Cute cat offering flowers" className="video-call-gif" /><div><span className="status-kicker">Call room closed</span><h3>{endReason === "rejected" ? "Abhinav couldn’t take the call." : endReason === "expired" || endReason === "timeout" ? "The waiting window has ended." : "Thanks for stopping by."}</h3></div></div><p>{endReason === "ended" ? "The video call has ended." : "You can return to the portfolio or request another call later."}</p><button type="button" className="video-call-button" onClick={reset}>Return to portfolio</button></div>}
-      {error && (state === "form" || state === "closed") && <p className="video-call-error" role="alert">{error}</p>}
-      {meeting && state === "finished" && <span className="sr-only">Meeting status: {meeting.status}</span>}
-      </section>
-      </div>}
+
+      {isOpen && (
+        <div
+          className="video-call-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsOpen(false);
+          }}
+        >
+          <div
+            className="video-call-shell"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="video-call-heading"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsOpen(false);
+            }}
+          >
+            <div className="video-call-burst-topbar">
+              <div className="video-call-identity">
+                <span
+                  className={`availability-dot ${availability?.available && !availability.busy ? "is-live" : ""}`}
+                  aria-label={unavailable ? "Currently unavailable" : "Availability indicator"}
+                />
+                <div>
+                  <p className="video-call-widget__eyebrow">FACE TIME // ZERO ACCOUNT</p>
+                  <h2 id="video-call-heading">
+                    {state === "call"
+                      ? "Live video room"
+                      : state === "waiting"
+                        ? "Ringing Abhinav…"
+                        : state === "form"
+                          ? "Send the call invite."
+                          : state === "finished"
+                            ? "Call wrapped"
+                            : "Hop on a quick cam?"}
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="video-call-modal-close"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close video call dialog"
+              >
+                <span>ESC</span>
+                <MdClose aria-hidden="true" />
+              </button>
+            </div>
+
+            {state === "closed" && (
+              <div className="video-call-cards-grid video-call-cards-grid--lobby" key="vc-stage-closed">
+                {/* Card 01: Vibe / Availability */}
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 0,
+                      "--burst-x": "34px",
+                      "--burst-y": "28px",
+                      "--burst-from-rot": "-5deg",
+                      "--card-tilt": "-1deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">01 // RADAR CHECK</span>
+                    <span className={`video-call-card-pill ${unavailable ? "is-muted" : ""}`}>
+                      {availabilityLoading ? "CHECKING…" : unavailable ? (availability?.busy ? "ON CALL" : "AFK RN") : "DOWN TO TALK"}
+                    </span>
+                  </div>
+                  <div className="video-call-closed-copy">
+                    <img
+                      src={unavailable ? glaringCatGif : catFlowersGif}
+                      alt={unavailable ? "Cat glaring while Abhinav is busy" : "Cat holding a flower"}
+                      className="video-call-closed-gif"
+                    />
+                    <div>
+                      <strong>
+                        {availabilityLoading
+                          ? "Pinging Abhinav’s radar…"
+                          : unavailable
+                            ? availability?.busy
+                              ? "Already on another call rn"
+                              : "Probably debugging prod rn"
+                            : availability
+                              ? "Abhinav is free to hop on cam"
+                              : "Ready when you are"}
+                      </strong>
+                      <p className="availability-copy">
+                        {availabilityLoading
+                          ? "Checking live status…"
+                          : unavailable
+                            ? "Calls are paused right now — slide into email or try in a bit."
+                            : "Direct 1-on-1 WebRTC video call. No login, no calendar links, zero friction."}
+                      </p>
+                    </div>
+                  </div>
+                  {error && <p className="video-call-error" role="alert">{error}</p>}
+                </article>
+
+                {/* Card 02: Call Menu / Quick Topics */}
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 1,
+                      "--burst-x": "-34px",
+                      "--burst-y": "28px",
+                      "--burst-from-rot": "5deg",
+                      "--card-tilt": "0.9deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">02 // CALL MENU</span>
+                    <span className="video-call-card-pill">PICK A VIBE</span>
+                  </div>
+                  <p className="video-call-card-sub">
+                    Tap a topic to jump straight into the request with it pre-loaded:
+                  </p>
+                  <div className="video-call-topics">
+                    {CALL_TOPICS.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        className={`video-call-topic-chip ${visitorMessage === topic ? "is-selected" : ""}`}
+                        disabled={unavailable || availabilityLoading}
+                        onClick={() => {
+                          setVisitorMessage(topic);
+                          setError(null);
+                          setState("form");
+                        }}
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                </article>
+
+                {/* Card 03: Rules & Launch */}
+                <article
+                  className="video-call-burst-card video-call-burst-card--wide"
+                  style={
+                    {
+                      "--burst-index": 2,
+                      "--burst-x": "0px",
+                      "--burst-y": "-26px",
+                      "--burst-from-rot": "-3deg",
+                      "--card-tilt": "-0.45deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">03 // ZERO FRICTION SETUP</span>
+                    <span className="video-call-card-pill">P2P WEBRTC</span>
+                  </div>
+                  <div className="video-call-lobby-footer">
+                    <div className="video-call-mini-stats">
+                      <div className="video-call-mini-stat">
+                        <small>ACCOUNT</small>
+                        <strong>NOT NEEDED</strong>
+                      </div>
+                      <div className="video-call-mini-stat">
+                        <small>NOTIFY</small>
+                        <strong>TELEGRAM</strong>
+                      </div>
+                      <div className="video-call-mini-stat">
+                        <small>WAIT CAP</small>
+                        <strong>7 MIN MAX</strong>
+                      </div>
+                    </div>
+                    {unavailable ? (
+                      <a
+                        href="mailto:avhinaaw@gmail.com?subject=Video%20Call%20Enquiry"
+                        className="video-call-button"
+                      >
+                        <MdMailOutline aria-hidden="true" />
+                        <span>Email instead ↗</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className="video-call-button"
+                        onClick={() => {
+                          setState("form");
+                          setError(null);
+                        }}
+                        disabled={unavailable || availabilityLoading}
+                      >
+                        <MdVideoCall aria-hidden="true" />
+                        <span>Request a video call ⚡</span>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              </div>
+            )}
+
+            {state === "form" && (
+              <div className="video-call-cards-grid video-call-cards-grid--form" key="vc-stage-form">
+                {/* Card 01: Quick Brief & Topics */}
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 0,
+                      "--burst-x": "34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "-4deg",
+                      "--card-tilt": "-0.9deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">01 // BEFORE WE CONNECT</span>
+                    <span className="video-call-card-pill">NO CAP</span>
+                  </div>
+                  <p className="video-call-card-sub">
+                    Browser only asks for mic &amp; cam once Abhinav actually accepts your request.
+                  </p>
+                  <div className="video-call-topics">
+                    {CALL_TOPICS.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        className={`video-call-topic-chip ${visitorMessage === topic ? "is-selected" : ""}`}
+                        onClick={() => setVisitorMessage(topic)}
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="video-call-mini-stats">
+                    <div className="video-call-mini-stat">
+                      <small>PRIVACY</small>
+                      <strong>P2P ROOM</strong>
+                    </div>
+                    <div className="video-call-mini-stat">
+                      <small>CAM/MIC</small>
+                      <strong>TOGGLEABLE</strong>
+                    </div>
+                    <div className="video-call-mini-stat">
+                      <small>PING</small>
+                      <strong>INSTANT</strong>
+                    </div>
+                  </div>
+                </article>
+
+                {/* Card 02: Form */}
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 1,
+                      "--burst-x": "-34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "4deg",
+                      "--card-tilt": "0.75deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">02 // DROP THE INVITE</span>
+                    <span className="video-call-card-pill">LIVE RING</span>
+                  </div>
+                  <form className="video-call-form" onSubmit={submitRequest}>
+                    <label htmlFor="visitor-name">
+                      Your name <span>*</span>
+                    </label>
+                    <input
+                      id="visitor-name"
+                      value={visitorName}
+                      onChange={(event) => setVisitorName(event.target.value)}
+                      placeholder="who's calling? (alex, sam, etc.)"
+                      maxLength={80}
+                      autoComplete="name"
+                      required
+                    />
+
+                    <label htmlFor="visitor-message">
+                      What are we cooking? <small>Optional</small>
+                    </label>
+                    <textarea
+                      id="visitor-message"
+                      value={visitorMessage}
+                      onChange={(event) => setVisitorMessage(event.target.value)}
+                      placeholder="Quick project intro, role, or vibe check…"
+                      maxLength={500}
+                      rows={4}
+                    />
+
+                    {error && (
+                      <p className="video-call-error" role="alert">
+                        {error}
+                      </p>
+                    )}
+
+                    <div className="video-call-form__actions">
+                      <button
+                        type="button"
+                        className="video-call-button video-call-button--quiet"
+                        onClick={reset}
+                      >
+                        Back
+                      </button>
+                      <button type="submit" className="video-call-button" disabled={busy}>
+                        <MdVideoCall aria-hidden="true" />
+                        <span>{busy ? "Ringing…" : "Ring Abhinav 📞"}</span>
+                      </button>
+                    </div>
+                  </form>
+                </article>
+              </div>
+            )}
+
+            {state === "waiting" && (
+              <div className="video-call-cards-grid video-call-cards-grid--waiting" key="vc-stage-waiting">
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 0,
+                      "--burst-x": "34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "-4deg",
+                      "--card-tilt": "-0.9deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">01 // RINGING ABHINAV</span>
+                    <span className="video-call-card-pill">PINGED 🔔</span>
+                  </div>
+                  <div className="video-call-gif-row">
+                    <img src={flowersCatGif} alt="Cute cat holding flowers while waiting" className="video-call-gif" />
+                    <div>
+                      <h3>Abhinav got the alert.</h3>
+                      <p>
+                        Hang tight, <strong>{visitorName || "friend"}</strong> — up to <strong>7 minutes</strong> for him to hop on.
+                      </p>
+                    </div>
+                  </div>
+                </article>
+
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 1,
+                      "--burst-x": "-34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "4deg",
+                      "--card-tilt": "0.85deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">02 // TIMER &amp; STATUS</span>
+                    <span className="video-call-card-pill">{statusLabel(status).toUpperCase()}</span>
+                  </div>
+                  <div className="waiting-countdown" aria-live="polite">
+                    {remaining > 0 ? `${formatCountdown(remaining)} left` : "7 minutes have passed"}
+                  </div>
+                  {error && <p className="video-call-error" role="alert">{error}</p>}
+                  <div className="video-call-form__actions">
+                    <button
+                      type="button"
+                      className="video-call-button video-call-button--quiet"
+                      onClick={() => void cancelRequest()}
+                      disabled={busy}
+                    >
+                      {busy ? "Cancelling…" : remaining > 0 ? "Cancel request" : "Leave waiting room"}
+                    </button>
+                  </div>
+                </article>
+
+                <article
+                  className="video-call-burst-card video-call-burst-card--wide"
+                  style={
+                    {
+                      "--burst-index": 2,
+                      "--burst-x": "0px",
+                      "--burst-y": "-24px",
+                      "--burst-from-rot": "-3deg",
+                      "--card-tilt": "-0.4deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">03 // MIC + CAM HEADS UP</span>
+                    <span className="video-call-card-pill">AUTO-JOIN</span>
+                  </div>
+                  <p className="video-call-card-sub">
+                    Keep this tab open — the second Abhinav accepts, WebRTC opens your camera &amp; mic prompt and connects straight in.
+                  </p>
+                </article>
+              </div>
+            )}
+
+            {state === "call" && (
+              <div className="video-call-cards-grid video-call-cards-grid--room" key="vc-stage-call">
+                <article
+                  className="video-call-burst-card video-call-burst-card--wide"
+                  style={
+                    {
+                      "--burst-index": 0,
+                      "--burst-x": "0px",
+                      "--burst-y": "20px",
+                      "--burst-from-rot": "-2deg",
+                      "--card-tilt": "0deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-room">
+                    <div className="video-call-room__top">
+                      <div>
+                        <span className="status-kicker">LIVE CALL // P2P</span>
+                        <p>{connectionState}</p>
+                      </div>
+                      <span className="video-call-room__status" aria-live="polite">
+                        {statusLabel(status)}
+                      </span>
+                    </div>
+
+                    <div className="video-call-videos">
+                      <video
+                        ref={remoteVideoRef}
+                        autoPlay
+                        playsInline
+                        className="video-call-video video-call-video--remote"
+                      />
+                      <video
+                        ref={localVideoRef}
+                        autoPlay
+                        muted
+                        playsInline
+                        className="video-call-video video-call-video--local"
+                      />
+                    </div>
+
+                    {error && <p className="video-call-error" role="alert">{error}</p>}
+
+                    <div className="video-call-controls">
+                      <button type="button" onClick={toggleMic} aria-pressed={!micEnabled}>
+                        {micEnabled ? <MdMic aria-hidden="true" /> : <MdMicOff aria-hidden="true" />}
+                        <span>{micEnabled ? "Mute mic" : "Unmute mic"}</span>
+                      </button>
+                      <button type="button" onClick={toggleCamera} aria-pressed={!cameraEnabled}>
+                        {cameraEnabled ? <MdVideocam aria-hidden="true" /> : <MdVideocamOff aria-hidden="true" />}
+                        <span>{cameraEnabled ? "Camera off" : "Camera on"}</span>
+                      </button>
+                      <button type="button" className="video-call-control--end" onClick={endCall}>
+                        <MdCallEnd aria-hidden="true" />
+                        <span>End call</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            )}
+
+            {state === "finished" && (
+              <div className="video-call-cards-grid video-call-cards-grid--finished" key="vc-stage-finished">
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 0,
+                      "--burst-x": "34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "-4deg",
+                      "--card-tilt": "-0.85deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">01 // CALL WRAPPED</span>
+                    <span className="video-call-card-pill is-muted">GGS</span>
+                  </div>
+                  <div className="video-call-gif-row">
+                    <img src={flowersCatGif} alt="Cute cat offering flowers" className="video-call-gif" />
+                    <div>
+                      <h3>
+                        {endReason === "rejected"
+                          ? "Abhinav couldn’t hop on rn."
+                          : endReason === "expired" || endReason === "timeout"
+                            ? "Timer wrapped — all good."
+                            : "Thanks for pulling up."}
+                      </h3>
+                      <p>
+                        {endReason === "ended"
+                          ? "The video call ended cleanly."
+                          : "Feel free to ring again later or shoot an email."}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="video-call-form__actions">
+                    <button type="button" className="video-call-button" onClick={reset}>
+                      Back to lobby
+                    </button>
+                  </div>
+                </article>
+
+                <article
+                  className="video-call-burst-card"
+                  style={
+                    {
+                      "--burst-index": 1,
+                      "--burst-x": "-34px",
+                      "--burst-y": "24px",
+                      "--burst-from-rot": "4deg",
+                      "--card-tilt": "0.85deg",
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="video-call-card-head">
+                    <span className="video-call-card-num">02 // KEEP IN TOUCH</span>
+                    <span className="video-call-card-pill">EMAIL</span>
+                  </div>
+                  <p className="video-call-card-sub">
+                    Need to drop links, specs, or a quick follow-up? Slide straight to Gmail:
+                  </p>
+                  <div className="video-call-form__actions">
+                    <a
+                      href="mailto:avhinaaw@gmail.com?subject=Following%20up%20-%20Portfolio%20Call"
+                      className="video-call-button video-call-button--quiet"
+                    >
+                      <MdMailOutline aria-hidden="true" />
+                      <span>Email avhinaaw@gmail.com ↗</span>
+                    </a>
+                  </div>
+                </article>
+              </div>
+            )}
+
+            {meeting && state === "finished" && (
+              <span className="sr-only">Meeting status: {meeting.status}</span>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 };

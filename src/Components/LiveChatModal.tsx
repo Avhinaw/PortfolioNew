@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { MdClose, MdSend } from "react-icons/md";
+import { MdBolt, MdClose, MdMailOutline, MdSend } from "react-icons/md";
 import catFlowersGif from "../assets/gifs/cat-flowers-cat-flower.gif";
 import catLikeGif from "../assets/gifs/cat-like.gif";
 import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
@@ -39,9 +39,10 @@ const ROOM_KEY = "portfolio-live-chat-room";
 const socketUrl = getSocketUrl();
 
 const QUICK_STARTERS = [
-  "Hey Abhinav! Loved your portfolio.",
-  "Interested in hiring / collaborating.",
-  "Quick question about one of your builds.",
+  "Yo Abhinav! Portfolio goes crazy 🔥",
+  "Tryna collab / hire you 👀",
+  "Quick question on one of your builds ⚡",
+  "Just saying hi + paying cat tax 🐱",
 ];
 
 function formatCountdown(ms: number): string {
@@ -530,14 +531,28 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section className="live-chat-modal" role="dialog" aria-modal="true" aria-labelledby="live-chat-heading">
-        <div className="live-chat-topbar">
+      <div
+        className="live-chat-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="live-chat-heading"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <div className="live-chat-burst-topbar">
           <div className="live-chat-identity">
             <span className={`live-chat-dot ${availability?.available ? "is-live" : ""}`} aria-hidden="true" />
             <div>
-              <p className="live-chat-eyebrow">LIVE CHAT // DIRECT LINE</p>
+              <p className="live-chat-eyebrow">SAY HI // DIRECT PING</p>
               <h2 id="live-chat-heading">
-                {stage === "chat" ? "Chatting with Abhinav" : "Say hi to Abhinav."}
+                {stage === "chat"
+                  ? "Live w/ Abhinav"
+                  : stage === "waiting"
+                    ? "Ping in flight…"
+                    : stage === "finished"
+                      ? "Chat wrapped"
+                      : "Slide into live chat."}
               </h2>
             </div>
           </div>
@@ -559,82 +574,369 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               aria-label="Minimize live chat popup"
               title="Minimize (chat stays open)"
             >
+              <span>ESC</span>
               <MdClose aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {stage === "form" && (
-          <div className="live-chat-body">
-            <div className="live-chat-intro-card">
-              <img
-                src={unavailable ? glaringCatGif : catFlowersGif}
-                alt={unavailable ? "Cat glaring while Abhinav is away" : "Cute cat holding flowers"}
-                className="live-chat-gif"
-              />
-              <div>
-                <strong>
-                  {availabilityLoading
-                    ? "Checking if Abhinav is around…"
-                    : unavailable
-                      ? "Abhinav is unavailable right now"
-                      : "Abhinav is online for a quick chat"}
-                </strong>
-                <p>
-                  {unavailable
-                    ? "Live chat requests are paused right now. You can still send an email directly."
-                    : "Drop your name & message — Abhinav gets an instant Telegram ping and replies live right here."}
-                </p>
+          <div className="live-chat-cards-grid live-chat-cards-grid--form" key="chat-stage-form">
+            {/* Card 01: Vibe Check / Availability */}
+            <article
+              className="live-chat-burst-card live-chat-burst-card--vibe"
+              style={
+                {
+                  "--burst-index": 0,
+                  "--burst-x": "36px",
+                  "--burst-y": "30px",
+                  "--burst-from-rot": "-5deg",
+                  "--card-tilt": "-1deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">01 // VIBE CHECK</span>
+                <span className={`live-chat-card-pill ${unavailable ? "is-muted" : ""}`}>
+                  {availabilityLoading ? "PINGING…" : unavailable ? "AFK RN" : "ONLINE ⚡"}
+                </span>
               </div>
-            </div>
 
-            {unavailable ? (
-              <div className="live-chat-unavailable-actions">
-                <a
-                  href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
-                  className="live-chat-primary-btn"
-                >
-                  Email avhinaaw@gmail.com ↗
-                </a>
-              </div>
-            ) : (
-              <form className="live-chat-form" onSubmit={submitStartChat}>
-                <label htmlFor="live-chat-name">
-                  Your name <span>*</span>
-                </label>
-                <input
-                  id="live-chat-name"
-                  value={visitorName}
-                  onChange={(event) => setVisitorName(event.target.value)}
-                  placeholder="Alex from Acme"
-                  maxLength={80}
-                  autoComplete="name"
-                  required
+              <div className="live-chat-intro-card">
+                <img
+                  src={unavailable ? glaringCatGif : catFlowersGif}
+                  alt={unavailable ? "Cat glaring while Abhinav is away" : "Cute cat holding flowers"}
+                  className="live-chat-gif"
                 />
-
-                <label htmlFor="live-chat-message">
-                  Message <small>Optional</small>
-                </label>
-                <div className="live-chat-starters" aria-label="Quick message starters">
-                  {QUICK_STARTERS.map((starter) => (
-                    <button
-                      key={starter}
-                      type="button"
-                      className="live-chat-starter-chip"
-                      onClick={() => setInitialMessage(starter)}
-                    >
-                      {starter}
-                    </button>
-                  ))}
+                <div>
+                  <strong>
+                    {availabilityLoading
+                      ? "Checking if Abhinav is around…"
+                      : unavailable
+                        ? "Abhinav is AFK rn"
+                        : "Abhinav is online & locked in"}
+                  </strong>
+                  <p>
+                    {unavailable
+                      ? "Live chat is paused for a bit. Drop an email and he'll slide back ASAP."
+                      : "Hit send — Abhinav gets an instant Telegram ping and replies live right here."}
+                  </p>
                 </div>
-                <textarea
-                  id="live-chat-message"
-                  value={initialMessage}
-                  onChange={(event) => setInitialMessage(event.target.value)}
-                  placeholder="Hey Abhinav! Wanted to say hi and ask about…"
-                  maxLength={500}
-                  rows={3}
-                />
+              </div>
+
+              <div className="live-chat-mini-stats">
+                <div className="live-chat-mini-stat">
+                  <small>ALERT</small>
+                  <strong>TELEGRAM</strong>
+                </div>
+                <div className="live-chat-mini-stat">
+                  <small>MODE</small>
+                  <strong>REALTIME</strong>
+                </div>
+                <div className="live-chat-mini-stat">
+                  <small>BOTS</small>
+                  <strong>0% FR</strong>
+                </div>
+              </div>
+            </article>
+
+            {/* Card 02: Icebreakers / Fallback */}
+            <article
+              className="live-chat-burst-card live-chat-burst-card--starters"
+              style={
+                {
+                  "--burst-index": 1,
+                  "--burst-x": "36px",
+                  "--burst-y": "-24px",
+                  "--burst-from-rot": "4deg",
+                  "--card-tilt": "0.9deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">
+                  {unavailable ? "02 // DIRECT ROUTE" : "02 // ICEBREAKERS"}
+                </span>
+                <span className="live-chat-card-pill">
+                  {unavailable ? "GMAIL" : "1-TAP FILL"}
+                </span>
+              </div>
+
+              {unavailable ? (
+                <div className="live-chat-unavailable-box">
+                  <p>No stress — shoot a direct mail instead and skip the queue completely.</p>
+                  <a
+                    href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
+                    className="live-chat-primary-btn"
+                  >
+                    <MdMailOutline aria-hidden="true" />
+                    <span>Email avhinaaw@gmail.com ↗</span>
+                  </a>
+                </div>
+              ) : (
+                <>
+                  <p className="live-chat-card-sub">
+                    Don&apos;t wanna overthink the opener? Tap any vibe to load it:
+                  </p>
+                  <div className="live-chat-starters" aria-label="Quick message starters">
+                    {QUICK_STARTERS.map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        className={`live-chat-starter-chip ${initialMessage === starter ? "is-selected" : ""}`}
+                        onClick={() => setInitialMessage(starter)}
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </article>
+
+            {/* Card 03: Drop a Note Form */}
+            {!unavailable && (
+              <article
+                className="live-chat-burst-card live-chat-burst-card--form"
+                style={
+                  {
+                    "--burst-index": 2,
+                    "--burst-x": "-38px",
+                    "--burst-y": "12px",
+                    "--burst-from-rot": "5deg",
+                    "--card-tilt": "-0.65deg",
+                  } as React.CSSProperties
+                }
+              >
+                <div className="live-chat-card-head">
+                  <span className="live-chat-card-num">03 // DROP A NOTE</span>
+                  <span className="live-chat-card-pill">NO SIGNUP</span>
+                </div>
+
+                <form className="live-chat-form" onSubmit={submitStartChat}>
+                  <label htmlFor="live-chat-name">
+                    Who&apos;s sliding in? <span>*</span>
+                  </label>
+                  <input
+                    id="live-chat-name"
+                    value={visitorName}
+                    onChange={(event) => setVisitorName(event.target.value)}
+                    placeholder="Alex from Acme (or just Alex)"
+                    maxLength={80}
+                    autoComplete="name"
+                    required
+                  />
+
+                  <label htmlFor="live-chat-message">
+                    Your note <small>Optional</small>
+                  </label>
+                  <textarea
+                    id="live-chat-message"
+                    value={initialMessage}
+                    onChange={(event) => setInitialMessage(event.target.value)}
+                    placeholder="Yo Abhinav! Wanted to say hi and ask about…"
+                    maxLength={500}
+                    rows={4}
+                  />
+
+                  {error && (
+                    <p className="live-chat-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+
+                  <div className="live-chat-form-actions">
+                    <button type="button" className="live-chat-quiet-btn" onClick={onClose}>
+                      Dip
+                    </button>
+                    <button type="submit" className="live-chat-primary-btn" disabled={busy || availabilityLoading}>
+                      <MdBolt aria-hidden="true" />
+                      <span>{busy ? "Pinging Abhinav…" : "Ping Abhinav ⚡"}</span>
+                    </button>
+                  </div>
+                </form>
+              </article>
+            )}
+          </div>
+        )}
+
+        {stage === "waiting" && (
+          <div className="live-chat-cards-grid live-chat-cards-grid--waiting" key="chat-stage-waiting">
+            <article
+              className="live-chat-burst-card"
+              style={
+                {
+                  "--burst-index": 0,
+                  "--burst-x": "34px",
+                  "--burst-y": "24px",
+                  "--burst-from-rot": "-4deg",
+                  "--card-tilt": "-0.9deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">01 // PING DELIVERED</span>
+                <span className="live-chat-card-pill">RINGING 🔔</span>
+              </div>
+              <div className="live-chat-waiting-head">
+                <img src={flowersCatGif} alt="Cat holding flowers while waiting" className="live-chat-gif live-chat-gif--lg" />
+                <div>
+                  <h3>Waiting for Abhinav to hop in…</h3>
+                  <p>
+                    Got you, <strong>{visitorName || "friend"}</strong>. Once he taps accept on Telegram/admin, this flips straight to live chat.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article
+              className="live-chat-burst-card"
+              style={
+                {
+                  "--burst-index": 1,
+                  "--burst-x": "-34px",
+                  "--burst-y": "24px",
+                  "--burst-from-rot": "4deg",
+                  "--card-tilt": "0.85deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">02 // TIMER &amp; STATUS</span>
+                <span className="live-chat-card-pill">{status.toUpperCase()}</span>
+              </div>
+              <div className="live-chat-waiting-meta">
+                <span className="live-chat-countdown" aria-live="polite">
+                  {remaining > 0 ? `${formatCountdown(remaining)} left` : "Window elapsed"}
+                </span>
+                <span className="live-chat-status-pill">Auto-connects</span>
+              </div>
+              {error && (
+                <p className="live-chat-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="live-chat-waiting-actions">
+                <button
+                  type="button"
+                  className="live-chat-quiet-btn"
+                  onClick={() => void cancelRequest()}
+                  disabled={busy}
+                >
+                  {busy ? "Cancelling…" : remaining > 0 ? "Cancel ping" : "Leave waiting room"}
+                </button>
+              </div>
+            </article>
+
+            <article
+              className="live-chat-burst-card live-chat-burst-card--wide"
+              style={
+                {
+                  "--burst-index": 2,
+                  "--burst-x": "0px",
+                  "--burst-y": "-24px",
+                  "--burst-from-rot": "-3deg",
+                  "--card-tilt": "-0.45deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">03 // YOUR OPENING RECEIPT</span>
+                <span className="live-chat-card-pill">SENT</span>
+              </div>
+              <div className="live-chat-opening-preview">
+                <span>Loaded opener</span>
+                <p>{messages.length > 0 ? messages[0].text : "No opening note — pure mystery energy."}</p>
+              </div>
+            </article>
+          </div>
+        )}
+
+        {stage === "chat" && (
+          <div className="live-chat-cards-grid live-chat-cards-grid--room" key="chat-stage-room">
+            <article
+              className="live-chat-burst-card live-chat-burst-card--sidebar"
+              style={
+                {
+                  "--burst-index": 0,
+                  "--burst-x": "30px",
+                  "--burst-y": "20px",
+                  "--burst-from-rot": "-4deg",
+                  "--card-tilt": "-0.65deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">01 // ROOM VIBE</span>
+                <span className="live-chat-card-pill">LIVE 🔥</span>
+              </div>
+              <div className="live-chat-room-sidebar-copy">
+                <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-gif live-chat-gif--lg" />
+                <div>
+                  <strong>{hostOnline ? "Abhinav is in the room" : "Connected · live"}</strong>
+                  <p>You can minimize with ESC anytime — your chat stays active in the background.</p>
+                </div>
+              </div>
+              <div className="live-chat-mini-stats">
+                <div className="live-chat-mini-stat">
+                  <small>YOU</small>
+                  <strong>{visitorName || "VISITOR"}</strong>
+                </div>
+                <div className="live-chat-mini-stat">
+                  <small>HOST</small>
+                  <strong>{hostOnline ? "HERE" : "ONLINE"}</strong>
+                </div>
+              </div>
+            </article>
+
+            <article
+              className="live-chat-burst-card live-chat-burst-card--chatbox"
+              style={
+                {
+                  "--burst-index": 1,
+                  "--burst-x": "-30px",
+                  "--burst-y": "20px",
+                  "--burst-from-rot": "4deg",
+                  "--card-tilt": "0.45deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-room">
+                <div className="live-chat-room-status">
+                  <div className="live-chat-room-status-left">
+                    <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-room-gif" />
+                    <span>{hostOnline ? "Abhinav is in the room" : "Connected · Abhinav can reply anytime"}</span>
+                  </div>
+                  <span>LIVE</span>
+                </div>
+
+                <div className="live-chat-messages" role="log" aria-live="polite" aria-label="Live chat messages">
+                  {messages.length === 0 ? (
+                    <div className="live-chat-empty">
+                      <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-gif live-chat-gif--lg" />
+                      <p>Abhinav hopped in! Drop a message below to kick it off.</p>
+                    </div>
+                  ) : (
+                    messages.map((msg) => (
+                      <div key={msg.id} className={`live-chat-bubble-row is-${msg.sender}`}>
+                        <div className={`live-chat-bubble is-${msg.sender}`}>
+                          <div className="live-chat-bubble-meta">
+                            <span>{msg.sender === "host" ? "ABHINAV" : visitorName || "YOU"}</span>
+                            <time dateTime={msg.createdAt}>{formatMessageTime(msg.createdAt)}</time>
+                          </div>
+                          <p>{msg.text}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+
+                  {hostTyping && (
+                    <div className="live-chat-typing" aria-live="polite">
+                      Abhinav is cooking a reply…
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
 
                 {error && (
                   <p className="live-chat-error" role="alert">
@@ -642,182 +944,128 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                   </p>
                 )}
 
-                <div className="live-chat-form-actions">
-                  <button type="button" className="live-chat-quiet-btn" onClick={onClose}>
-                    Cancel
+                <form className="live-chat-composer" onSubmit={sendMessage}>
+                  <textarea
+                    value={draft}
+                    onChange={(event) => handleDraftChange(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.shiftKey) {
+                        event.preventDefault();
+                        void sendMessage();
+                      }
+                    }}
+                    placeholder="Say sum… (Enter to send)"
+                    maxLength={2000}
+                    rows={2}
+                    disabled={sending}
+                  />
+                  <button
+                    type="submit"
+                    className="live-chat-send-btn"
+                    disabled={sending || !draft.trim()}
+                    aria-label="Send message"
+                  >
+                    <MdSend aria-hidden="true" />
                   </button>
-                  <button type="submit" className="live-chat-primary-btn" disabled={busy || availabilityLoading}>
-                    {busy ? "Notifying Abhinav…" : "Ping Abhinav & open chat"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        )}
-
-        {stage === "waiting" && (
-          <div className="live-chat-waiting">
-            <div className="live-chat-waiting-head">
-              <img src={flowersCatGif} alt="Cat holding flowers while waiting" className="live-chat-gif live-chat-gif--lg" />
-              <div>
-                <span className="live-chat-kicker">Telegram ping sent</span>
-                <h3>Waiting for Abhinav to join…</h3>
-                <p>
-                  Thanks, <strong>{visitorName || "friend"}</strong>. Once Abhinav accepts in his admin panel, this window switches straight to live chat.
-                </p>
+                </form>
               </div>
-            </div>
-
-            {messages.length > 0 && (
-              <div className="live-chat-opening-preview">
-                <span>Your opening note</span>
-                <p>{messages[0].text}</p>
-              </div>
-            )}
-
-            <div className="live-chat-waiting-meta">
-              <span className="live-chat-countdown" aria-live="polite">
-                {remaining > 0 ? `${formatCountdown(remaining)} remaining` : "Request window elapsed"}
-              </span>
-              <span className="live-chat-status-pill">Status: {status}</span>
-            </div>
-
-            {error && (
-              <p className="live-chat-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <div className="live-chat-waiting-actions">
-              <button
-                type="button"
-                className="live-chat-quiet-btn"
-                onClick={() => void cancelRequest()}
-                disabled={busy}
-              >
-                {busy ? "Cancelling…" : remaining > 0 ? "Cancel request" : "Leave waiting room"}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {stage === "chat" && (
-          <div className="live-chat-room">
-            <div className="live-chat-room-status">
-              <div className="live-chat-room-status-left">
-                <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-room-gif" />
-                <span>{hostOnline ? "Abhinav is in the room" : "Connected · Abhinav can reply anytime"}</span>
-              </div>
-              <span>LIVE</span>
-            </div>
-
-            <div className="live-chat-messages" role="log" aria-live="polite" aria-label="Live chat messages">
-              {messages.length === 0 ? (
-                <div className="live-chat-empty">
-                  <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-gif live-chat-gif--lg" />
-                  <p>Abhinav accepted your chat! Send a message below to kick off the conversation.</p>
-                </div>
-              ) : (
-                messages.map((msg) => (
-                  <div key={msg.id} className={`live-chat-bubble-row is-${msg.sender}`}>
-                    <div className={`live-chat-bubble is-${msg.sender}`}>
-                      <div className="live-chat-bubble-meta">
-                        <span>{msg.sender === "host" ? "ABHINAV" : visitorName || "YOU"}</span>
-                        <time dateTime={msg.createdAt}>{formatMessageTime(msg.createdAt)}</time>
-                      </div>
-                      <p>{msg.text}</p>
-                    </div>
-                  </div>
-                ))
-              )}
-
-              {hostTyping && (
-                <div className="live-chat-typing" aria-live="polite">
-                  Abhinav is typing…
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {error && (
-              <p className="live-chat-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <form className="live-chat-composer" onSubmit={sendMessage}>
-              <textarea
-                value={draft}
-                onChange={(event) => handleDraftChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    void sendMessage();
-                  }
-                }}
-                placeholder="Write a message… (Enter to send)"
-                maxLength={2000}
-                rows={2}
-                disabled={sending}
-              />
-              <button
-                type="submit"
-                className="live-chat-send-btn"
-                disabled={sending || !draft.trim()}
-                aria-label="Send message"
-              >
-                <MdSend aria-hidden="true" />
-              </button>
-            </form>
+            </article>
           </div>
         )}
 
         {stage === "finished" && (
-          <div className="live-chat-finished">
-            <div className="live-chat-waiting-head">
-              <img src={flowersCatGif} alt="Cute cat waving goodbye" className="live-chat-gif live-chat-gif--lg" />
-              <div>
-                <span className="live-chat-kicker">Chat closed</span>
-                <h3>
-                  {endReason === "rejected"
-                    ? "Abhinav couldn’t chat right now."
-                    : endReason === "expired" || endReason === "timeout"
-                      ? "The waiting window expired."
-                      : endReason === "cancelled"
-                        ? "Chat request cancelled."
-                        : "The live chat has ended."}
-                </h3>
-                <p>Thanks for stopping by! You can start a new chat anytime or send an email.</p>
+          <div className="live-chat-cards-grid live-chat-cards-grid--finished" key="chat-stage-finished">
+            <article
+              className="live-chat-burst-card"
+              style={
+                {
+                  "--burst-index": 0,
+                  "--burst-x": "34px",
+                  "--burst-y": "24px",
+                  "--burst-from-rot": "-4deg",
+                  "--card-tilt": "-0.85deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">01 // THAT&apos;S A WRAP</span>
+                <span className="live-chat-card-pill is-muted">GGS</span>
               </div>
-            </div>
+              <div className="live-chat-waiting-head">
+                <img src={flowersCatGif} alt="Cute cat waving goodbye" className="live-chat-gif live-chat-gif--lg" />
+                <div>
+                  <h3>
+                    {endReason === "rejected"
+                      ? "Abhinav couldn’t hop in rn."
+                      : endReason === "expired" || endReason === "timeout"
+                        ? "Timer ran out — all good."
+                        : endReason === "cancelled"
+                          ? "Ping cancelled cleanly."
+                          : "Live chat wrapped up."}
+                  </h3>
+                  <p>Appreciate you stopping by! Run it back anytime or drop an email.</p>
+                </div>
+              </div>
+              <div className="live-chat-form-actions">
+                <button type="button" className="live-chat-quiet-btn" onClick={onClose}>
+                  Close
+                </button>
+                <button type="button" className="live-chat-primary-btn" onClick={resetToForm}>
+                  Run it back ↻
+                </button>
+              </div>
+            </article>
 
-            {messages.length > 0 && (
-              <div className="live-chat-transcript">
-                {messages.map((msg) => (
-                  <div key={msg.id} className={`live-chat-bubble-row is-${msg.sender}`}>
-                    <div className={`live-chat-bubble is-${msg.sender}`}>
-                      <div className="live-chat-bubble-meta">
-                        <span>{msg.sender === "host" ? "ABHINAV" : visitorName || "YOU"}</span>
-                        <time dateTime={msg.createdAt}>{formatMessageTime(msg.createdAt)}</time>
+            <article
+              className="live-chat-burst-card"
+              style={
+                {
+                  "--burst-index": 1,
+                  "--burst-x": "-34px",
+                  "--burst-y": "24px",
+                  "--burst-from-rot": "4deg",
+                  "--card-tilt": "0.85deg",
+                } as React.CSSProperties
+              }
+            >
+              <div className="live-chat-card-head">
+                <span className="live-chat-card-num">
+                  {messages.length > 0 ? "02 // RECEIPTS" : "02 // KEEP IN TOUCH"}
+                </span>
+                <span className="live-chat-card-pill">
+                  {messages.length > 0 ? `${messages.length} MSGS` : "EMAIL"}
+                </span>
+              </div>
+              {messages.length > 0 ? (
+                <div className="live-chat-transcript">
+                  {messages.map((msg) => (
+                    <div key={msg.id} className={`live-chat-bubble-row is-${msg.sender}`}>
+                      <div className={`live-chat-bubble is-${msg.sender}`}>
+                        <div className="live-chat-bubble-meta">
+                          <span>{msg.sender === "host" ? "ABHINAV" : visitorName || "YOU"}</span>
+                          <time dateTime={msg.createdAt}>{formatMessageTime(msg.createdAt)}</time>
+                        </div>
+                        <p>{msg.text}</p>
                       </div>
-                      <p>{msg.text}</p>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="live-chat-form-actions">
-              <button type="button" className="live-chat-quiet-btn" onClick={onClose}>
-                Close
-              </button>
-              <button type="button" className="live-chat-primary-btn" onClick={resetToForm}>
-                Start a new chat
-              </button>
-            </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="live-chat-unavailable-box">
+                  <p>Want to leave a longer pitch or attach links? Slide straight to Gmail:</p>
+                  <a
+                    href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
+                    className="live-chat-primary-btn"
+                  >
+                    <MdMailOutline aria-hidden="true" />
+                    <span>Email avhinaaw@gmail.com ↗</span>
+                  </a>
+                </div>
+              )}
+            </article>
           </div>
         )}
-      </section>
+      </div>
     </div>
   );
 };
