@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
 import consentTagsImage from "../assets/DND-tags.webp";
@@ -90,6 +91,7 @@ const workflows: Workflow[] = [
 const WorkflowShowcase = () => {
   const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null);
   const [zoomedImage, setZoomedImage] = useState<WorkflowImage | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const imageCloseButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -145,8 +147,13 @@ const WorkflowShowcase = () => {
     document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
   };
 
+  const portalTarget =
+    typeof document !== "undefined"
+      ? (sectionRef.current?.closest(".portfolio-shell") ?? document.body)
+      : null;
+
   return (
-    <section className="workflow-showcase" aria-labelledby="workflow-showcase-title">
+    <section ref={sectionRef} className="workflow-showcase" aria-labelledby="workflow-showcase-title">
       <div className="workflow-showcase-heading">
         <div>
           <p className="workflow-showcase-kicker">SYSTEMS THAT KEEP THINGS MOVING</p>
@@ -228,7 +235,7 @@ const WorkflowShowcase = () => {
         ))}
       </div>
 
-      {selectedWorkflow && (
+      {selectedWorkflow && portalTarget && createPortal(
         <div
           className="workflow-dialog-backdrop"
           role="presentation"
@@ -358,10 +365,11 @@ const WorkflowShowcase = () => {
               </div>
             </div>
           </section>
-        </div>
+        </div>,
+        portalTarget,
       )}
 
-      {zoomedImage && (
+      {zoomedImage && portalTarget && createPortal(
         <div
           className="workflow-image-viewer-backdrop"
           role="presentation"
@@ -387,7 +395,8 @@ const WorkflowShowcase = () => {
             <img src={zoomedImage.src} alt={zoomedImage.alt} />
             <p id="workflow-image-viewer-caption">{zoomedImage.caption}</p>
           </section>
-        </div>
+        </div>,
+        portalTarget,
       )}
     </section>
   );

@@ -1032,7 +1032,7 @@ a {
 
 .reveal-section.is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 .projects-section-head {
@@ -6023,6 +6023,7 @@ body.ai-modal-open {
   display: grid;
   place-items: center;
   padding: clamp(0.65rem, 3vw, 1.5rem);
+  overscroll-behavior: contain;
   background: rgba(2, 4, 9, 0.84);
   backdrop-filter: blur(16px) saturate(125%);
   animation: workflow-backdrop-in 180ms ease both;
@@ -6032,6 +6033,7 @@ body.ai-modal-open {
   position: relative;
   width: min(100%, 54rem);
   max-height: min(90vh, 58rem);
+  max-height: min(90dvh, 58rem);
   overflow-y: auto;
   scroll-behavior: smooth;
   padding: clamp(1rem, 3.5vw, 1.8rem);
@@ -6677,12 +6679,13 @@ body.ai-modal-open {
   }
 
   .workflow-dialog-backdrop {
-    align-items: end;
+    place-items: center;
     padding: 0.6rem;
   }
 
   .workflow-dialog {
     max-height: 92vh;
+    max-height: 92dvh;
     border-radius: calc(var(--card-radius) * 0.9);
   }
 

@@ -72,12 +72,8 @@ export class VideoCallApiError extends Error {
 
 const apiUrl = "https://portfolio-be-dt3t.onrender.com/api";
 
-export function getSocketUrl(): string | undefined {
-  const explicit = (import.meta.env.VITE_SOCKET_URL as string | undefined)?.trim().replace(/\/$/, "");
-  if (explicit) return explicit;
-  const configuredApi = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, "");
-  if (!configuredApi) return undefined;
-  return configuredApi.replace(/\/api$/, "");
+export function getSocketUrl(): string {
+  return "https://portfolio-be-dt3t.onrender.com";
 }
 
 export function getIceServersWithFallback(iceServers: IceServer[]): IceServer[] {

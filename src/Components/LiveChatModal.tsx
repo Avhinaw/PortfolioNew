@@ -103,12 +103,14 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
   const roomRef = useRef<string | null>(null);
   const tokenRef = useRef<string | null>(null);
   const isOpenRef = useRef(isOpen);
+  const messagesRef = useRef<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<number | undefined>(undefined);
   const hostTypingTimeoutRef = useRef<number | undefined>(undefined);
   const restoredRef = useRef(false);
 
   isOpenRef.current = isOpen;
+  messagesRef.current = messages;
 
   const disconnectSocket = useCallback(() => {
     if (typingTimeoutRef.current) window.clearTimeout(typingTimeoutRef.current);
@@ -225,8 +227,9 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
       socket.on("chat:message", (payload: { message?: ChatMessage }) => {
         if (!payload.message) return;
         setHostTyping(false);
+        const alreadySeen = messagesRef.current.some((m) => m.id === payload.message!.id);
         setMessages((prev) => mergeMessages(prev, [payload.message!]));
-        if (payload.message.sender === "host" && !isOpenRef.current) {
+        if (!alreadySeen && payload.message.sender === "host" && !isOpenRef.current) {
           setUnreadCount((count) => count + 1);
         }
       });
@@ -292,12 +295,34 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
     };
   }, [isOpen, onClose, refreshAvailability]);
 
-  // Polling fallback while waiting or chatting so status transitions never get missed
+  // Polling fallback while waiting or chatting so status transitions and messages never get missed
   useEffect(() => {
     if ((stage !== "waiting" && stage !== "chat") || !roomId) return;
     let cancelled = false;
     const poll = async () => {
       try {
+        const token = tokenRef.current;
+        if (token) {
+          const session = await getVisitorChatSession(roomId, token);
+          if (cancelled) return;
+          setStatus(session.status);
+          if (session.messages.length > 0) {
+            const seen = new Set(messagesRef.current.map((m) => m.id));
+            const newHostMessages = session.messages.filter((m) => !seen.has(m.id) && m.sender === "host");
+            if (newHostMessages.length > 0 && !isOpenRef.current) {
+              setUnreadCount((count) => count + newHostMessages.length);
+            }
+            setMessages((prev) => mergeMessages(prev, session.messages));
+          }
+          if (session.status === "active" && stage === "waiting") {
+            setError(null);
+            setStage("chat");
+          } else if (["rejected", "cancelled", "ended", "expired"].includes(session.status)) {
+            finishChat(session.status as EndReason);
+          }
+          return;
+        }
+
         const next = await getChatStatus(roomId);
         if (cancelled) return;
         setStatus(next.status);
