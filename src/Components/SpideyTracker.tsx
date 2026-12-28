@@ -1,8 +1,10 @@
-import { skillMapLinks, skillMapNodes, type SkillNode } from "../data/SkillMap";
+import { useState } from "react";
+import { skillMapNodes } from "../data/SkillMap";
 import loveCatGif from "../assets/gifs/elgatitolover-elgatitoloves.gif";
 import glaringCatGif from "../assets/gifs/glaring-cat.gif";
 import catThumbsUpGif from "../assets/gifs/cat-thumbs-up.gif";
 import happySpinCatGif from "../assets/gifs/хаппи-happy-cat.gif";
+import SkillRibbons3D, { type RibbonFormation } from "./SkillRibbons3D";
 
 type SpideyTrackerProps = {
   activeSkillId: string;
@@ -12,15 +14,23 @@ type SpideyTrackerProps = {
 
 const nodeById = new Map(skillMapNodes.map((node) => [node.id, node]));
 
-const pathFor = (from: SkillNode, to: SkillNode) => {
-  const midX = (from.x + to.x) / 2;
-  const bend = Math.abs(to.y - from.y) > 30 ? 7 : 3;
-  return `M ${from.x} ${from.y} C ${midX - bend} ${from.y}, ${midX + bend} ${to.y}, ${to.x} ${to.y}`;
-};
+const FORMATIONS: Array<{ id: RibbonFormation; label: string }> = [
+  { id: "orbit", label: "ORBIT" },
+  { id: "helix", label: "HELIX" },
+  { id: "chain", label: "CHAIN" },
+];
 
 const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: SpideyTrackerProps) => {
+  const [formation, setFormation] = useState<RibbonFormation>("orbit");
+  const activeIdx = Math.max(
+    0,
+    skillMapNodes.findIndex((node) => node.id === activeSkillId),
+  );
   const activeSkill = nodeById.get(activeSkillId) ?? skillMapNodes[0];
-  const nextSkill = skillMapNodes.find((node) => !trackedSkillIds.includes(node.id)) ?? skillMapNodes[0];
+  const prevSkill = skillMapNodes[(activeIdx - 1 + skillMapNodes.length) % skillMapNodes.length];
+  const nextSkill = skillMapNodes[(activeIdx + 1) % skillMapNodes.length];
+  const nextUntracked =
+    skillMapNodes.find((node) => !trackedSkillIds.includes(node.id)) ?? nextSkill;
   const progress = Math.round((trackedSkillIds.length / skillMapNodes.length) * 100);
 
   const moodCat =
@@ -31,9 +41,10 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
         : { src: glaringCatGif, alt: "Cat glaring suspiciously", label: "ONLY THIS MUCH? SUS" };
 
   return (
-    <section className="spidey-tracker spidey-tracker--pixel" aria-labelledby="spidey-tracker-title">
+    <section className="spidey-tracker spidey-tracker--poster" aria-labelledby="spidey-tracker-title">
       <div className="spidey-tracker-heading">
         <div>
+          <p className="spidey-tracker-kicker">03 // KINETIC SKILL MATRIX</p>
           <h2 id="spidey-tracker-title">Skill Tracker</h2>
         </div>
         <div className="spidey-tracker-meta">
@@ -53,50 +64,85 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
         </div>
       </div>
 
-      <div className="spidey-tracker-layout">
-        <div className="spidey-map" aria-label="Interactive skill map">
-          <div className="spidey-map-grid" aria-hidden="true" />
-          <svg className="spidey-map-web" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {skillMapLinks.map(([fromId, toId]) => {
-              const from = nodeById.get(fromId);
-              const to = nodeById.get(toId);
-              if (!from || !to) return null;
-              const isTracked = trackedSkillIds.includes(fromId) && trackedSkillIds.includes(toId);
-              const isActive = activeSkill.id === fromId || activeSkill.id === toId;
-              return <path key={`${fromId}-${toId}`} className={`${isTracked ? "is-tracked" : ""} ${isActive ? "is-active" : ""}`} d={pathFor(from, to)} />;
-            })}
-          </svg>
-          <div className="spidey-map-core" aria-hidden="true"><span>SPIDEY</span><i /></div>
-          {skillMapNodes.map((node) => {
-            const isActive = node.id === activeSkill.id;
-            const isTracked = trackedSkillIds.includes(node.id);
-            return (
+      <div className="spidey-poster-grid">
+        <div className="spidey-map spidey-map--3d" aria-label="Interactive 3D kinetic skill ribbon poster">
+          <div className="spidey-poster-topbar">
+            <div className="spidey-formation-tabs" role="tablist" aria-label="3D ribbon formation">
+              {FORMATIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={formation === item.id}
+                  className={`spidey-formation-tab ${formation === item.id ? "is-active" : ""}`}
+                  onClick={() => setFormation(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <span className="spidey-poster-edition">
+              {String(activeIdx + 1).padStart(2, "0")} / {String(skillMapNodes.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <SkillRibbons3D
+            skills={skillMapNodes}
+            activeSkill={activeSkill}
+            trackedCount={trackedSkillIds.length}
+            formation={formation}
+            onSelectSkill={onSelectSkill}
+          />
+
+          <div className="spidey-poster-bottombar">
+            <span className="spidey-poster-meta-tag">
+              DRAG TO ORBIT · CLICK RIBBON TO CYCLE
+            </span>
+            <div className="spidey-poster-arrows">
               <button
-                key={node.id}
                 type="button"
-                className={`spidey-skill-node ${isActive ? "is-active" : ""} ${isTracked ? "is-tracked" : ""}`}
-                style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                aria-pressed={isActive}
-                aria-label={`${node.label}, ${node.level}% proficiency. ${isTracked ? "Tracked" : "Not tracked"}`}
-                onClick={() => onSelectSkill(node.id)}
+                className="spidey-poster-step"
+                onClick={() => onSelectSkill(prevSkill.id)}
+                aria-label={`Previous skill: ${prevSkill.label}`}
               >
-                <span className="spidey-skill-pulse" aria-hidden="true" />
-                <strong>{node.label}</strong>
-                <small>{node.level}%</small>
+                ← {prevSkill.label}
               </button>
-            );
-          })}
+              <button
+                type="button"
+                className="spidey-poster-step is-primary"
+                onClick={() => onSelectSkill(nextUntracked.id)}
+                aria-label={`Next skill: ${nextUntracked.label}`}
+              >
+                {nextUntracked.label} →
+              </button>
+            </div>
+          </div>
         </div>
 
         <aside className="spidey-tracker-detail" aria-live="polite">
-          <div className="spidey-detail-topline"><span>{activeSkill.group}</span><span>{activeSkill.level}% signal</span></div>
+          <div className="spidey-detail-topline">
+            <span>{activeSkill.group}</span>
+            <span>{activeSkill.level}% signal</span>
+          </div>
           <h3>{activeSkill.label}</h3>
           <p>{activeSkill.blurb}</p>
-          <div className="spidey-skill-meter" aria-label={`${activeSkill.level}% proficiency`}><i style={{ width: `${activeSkill.level}%` }} /></div>
-          <div className="spidey-tool-list">{activeSkill.tools.map((tool) => <span key={tool}>{tool}</span>)}</div>
-          <div className="spidey-evidence"><strong>{activeSkill.evidence}</strong></div>
-          <button type="button" className="spidey-next-button" onClick={() => onSelectSkill(nextSkill.id)}>
-            <span>Track next signal</span><strong>{nextSkill.label} ↗</strong>
+          <div className="spidey-skill-meter" aria-label={`${activeSkill.level}% proficiency`}>
+            <i style={{ width: `${activeSkill.level}%` }} />
+          </div>
+          <div className="spidey-tool-list">
+            {activeSkill.tools.map((tool) => <span key={tool}>{tool}</span>)}
+          </div>
+          <div className="spidey-evidence">
+            <small>EVIDENCE</small>
+            <strong>{activeSkill.evidence}</strong>
+          </div>
+          <button
+            type="button"
+            className="spidey-next-button"
+            onClick={() => onSelectSkill(nextUntracked.id)}
+          >
+            <span>Track next signal</span>
+            <strong>{nextUntracked.label} ↗</strong>
           </button>
         </aside>
       </div>

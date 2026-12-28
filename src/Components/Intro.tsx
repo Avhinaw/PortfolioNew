@@ -3,8 +3,6 @@ import { FaLinkedin, FaGithub } from "react-icons/fa6";
 import { SiMailtrap, SiGoogledocs } from "react-icons/si";
 import { MdArrowOutward, MdAutoAwesome, MdBolt } from "react-icons/md";
 import HeroCharacters from "./HeroCharacters";
-import spiderLogo from "../assets/spider_man_logo.png";
-import spiderHeroPop from "../assets/spider_man_left.png";
 import resoluteLogo from "../assets/resolute_solutions.jpg";
 import {
   getThemeStyleLabel,
@@ -26,7 +24,6 @@ import happySpinCatGif from "../assets/gifs/хаппи-happy-cat.gif";
 
 type IntroProps = {
   themeStyle: ThemeStyleId;
-  isThemeAnimating: boolean;
   onThemeStyleChange: () => void;
   onOpenAi: () => void;
 };
@@ -75,7 +72,6 @@ const marqueeItems = [
 
 const Intro = ({
   themeStyle,
-  isThemeAnimating,
   onThemeStyleChange,
   onOpenAi,
 }: IntroProps) => {
@@ -218,27 +214,6 @@ const Intro = ({
 
   return (
     <header className="intro-hero">
-      <button
-        type="button"
-        onClick={onThemeStyleChange}
-        className={`shery-magnet theme-style-trigger theme-style-icon inline-flex h-11 w-11 items-center justify-center rounded-full transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${isThemeAnimating ? "is-animating" : ""}`}
-        aria-label={`Current style: ${activeStyleLabel}. Click to switch visual style.`}
-        title={`Style: ${activeStyleLabel} — click to switch`}
-      >
-        <img
-          src={spiderLogo}
-          alt=""
-          aria-hidden="true"
-          className="theme-style-spider-icon h-7 w-7 object-contain"
-        />
-        <img
-          src={spiderHeroPop}
-          alt=""
-          aria-hidden="true"
-          className="theme-style-avatar"
-        />
-      </button>
-
       <div className="intro-stage-grid">
         <div className="intro-left-col">
           <div className="intro-meta-row">

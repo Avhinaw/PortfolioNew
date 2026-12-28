@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  MdMusicNote,
-  MdMusicOff,
   MdChecklist,
   MdSportsEsports,
   MdRadar,
   MdContactMail,
   MdAccessTime,
   MdAutoAwesome,
-  MdClose,
-  MdApps,
 } from "react-icons/md";
 import Intro from "./Components/Intro";
+import FloatingHeader from "./Components/FloatingHeader";
 import LoadingScreen from "./Components/LoadingScreen";
 import FeatureActionModal from "./Components/FeatureActionModal";
 import TodoModal from "./Components/TodoModal";
@@ -19,7 +16,6 @@ import GameModal from "./Components/GameModal";
 import MiniAppModal, { type MiniAppId } from "./Components/MiniAppModal";
 import AiAssistantModal from "./Components/AiAssistantModal";
 import sampleMusic from "./assets/never-gonna-meow-you-up.mp3";
-import beatboxingCatGif from "./assets/gifs/beatboxing-cat-cat.gif";
 import happySpinCatGif from "./assets/gifs/хаппи-happy-cat.gif";
 import loveCatGif from "./assets/gifs/elgatitolover-elgatitoloves.gif";
 import whiskersCatGif from "./assets/gifs/whiskers-mr-whiskers.gif";
@@ -39,6 +35,7 @@ import VideoCallWidget from "./Components/VideoCallWidget";
 import LiveChatModal from "./Components/LiveChatModal";
 import AdminMeetPage from "./Components/AdminMeetPage";
 import SheryFX from "./Components/SheryFX";
+import MicroInteractionsFX from "./Components/MicroInteractionsFX";
 import PatternHoverGlow from "./Components/PatternHoverGlow";
 import { getAvailability } from "./services/videoCallApi";
 import {
@@ -389,31 +386,16 @@ const PortfolioApp = () => {
           preload="auto"
           aria-hidden="true"
         />
-        <button
-          type="button"
-          className={`music-side-toggle ${isMusicPlaying ? "is-playing" : ""}`}
-          onClick={() => { void toggleMusic(); }}
-          aria-label={isMusicPlaying ? "Pause background music" : "Play background music"}
-          title={isMusicPlaying ? "Pause music" : "Play music"}
-        >
-          {isMusicPlaying ? <MdMusicOff aria-hidden="true" /> : <MdMusicNote aria-hidden="true" />}
-        </button>
-        {isMusicPlaying && (
-          <div className="music-cat-sticker" aria-hidden="true">
-            <img src={beatboxingCatGif} alt="" />
-            <span>SPITTING BARS</span>
-          </div>
-        )}
-        <button
-          type="button"
-          className={`app-wheel-toggle ${isAppWheelOpen ? "is-open" : ""}`}
-          onClick={() => setIsAppWheelOpen((open) => !open)}
-          aria-expanded={isAppWheelOpen}
-          aria-label={isAppWheelOpen ? "Close mini-app wheel" : "Open mini-app wheel"}
-          title="Open mini-app wheel"
-        >
-          {isAppWheelOpen ? <MdClose aria-hidden="true" /> : <MdApps aria-hidden="true" />}
-        </button>
+        <FloatingHeader
+          themeStyle={themeStyle}
+          isThemeAnimating={isThemeAnimating}
+          onThemeStyleChange={randomizeThemeStyle}
+          isAppWheelOpen={isAppWheelOpen}
+          onToggleAppWheel={() => setIsAppWheelOpen((open) => !open)}
+          isMusicPlaying={isMusicPlaying}
+          onToggleMusic={() => { void toggleMusic(); }}
+          isReady={!isLoading}
+        />
         {isAppWheelOpen && (
           <div
             className="app-wheel-backdrop"
@@ -453,6 +435,7 @@ const PortfolioApp = () => {
         )}
         {isLoading && <LoadingScreen onComplete={completeLoading} />}
         <SheryFX />
+        <MicroInteractionsFX />
         {availabilityToast && (
           <div className="availability-toast" role="status" aria-live="polite">
             <span className="availability-toast-dot" aria-hidden="true" />
@@ -467,16 +450,13 @@ const PortfolioApp = () => {
         )}
         <Intro
           themeStyle={themeStyle}
-          isThemeAnimating={isThemeAnimating}
           onThemeStyleChange={randomizeThemeStyle}
           onOpenAi={() => setIsAiOpen(true)}
         />
         <VideoCallWidget />
         <ProjectsShowcase />
 
-        <div className="reveal-section">
-          <WorkflowShowcase />
-        </div>
+        <WorkflowShowcase />
 
         <div className="reveal-section">
           <SpideyTracker

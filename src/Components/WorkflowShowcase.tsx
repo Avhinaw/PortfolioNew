@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
-import { smoothScrollTo } from "../services/smoothScroll";
+import {
+  getSmoothScrollY,
+  isSmoothScrollActive,
+  smoothScrollTo,
+  subscribeSmoothScroll,
+} from "../services/smoothScroll";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
 import consentTagsImage from "../assets/DND-tags.webp";
-import typingFastGif from "../assets/gifs/typing-fast.gif";
 
 type WorkflowImage = {
   src: string;
@@ -89,15 +93,220 @@ const workflows: Workflow[] = [
   },
 ];
 
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+type StackSlotPose = {
+  x: number;
+  y: number;
+  scale: number;
+  z: number;
+};
+
+type WorkflowMetrics = {
+  sectionTop: number;
+  scrollable: number;
+  viewportWidth: number;
+  cardWidth: number;
+  reducedMotion: boolean;
+};
+
 const WorkflowShowcase = () => {
   const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null);
   const [zoomedImage, setZoomedImage] = useState<WorkflowImage | null>(null);
+
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const leftWordRef = useRef<HTMLSpanElement>(null);
+  const rightWordRef = useRef<HTMLSpanElement>(null);
+  const metricsRef = useRef<WorkflowMetrics | null>(null);
+
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const imageCloseButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
   const zoomedImageRef = useRef<WorkflowImage | null>(null);
+
+  const applyScrollPosition = useCallback((scrollY: number) => {
+    const metrics = metricsRef.current;
+    if (!metrics) return;
+
+    const rawProgress = (scrollY - metrics.sectionTop) / metrics.scrollable;
+    const progress = clamp(rawProgress, 0, 1);
+
+    const { viewportWidth, cardWidth, reducedMotion } = metrics;
+    const spreadX = clamp(viewportWidth * 0.28, 86, 355);
+    const peelX = clamp(cardWidth * 0.42, 76, 155);
+    const wordOffsetClose = clamp(cardWidth * 0.22, 34, 78);
+    const wordOffsetOpen = clamp(cardWidth * 0.62 + 32, 130, 290);
+
+    // Phase 1 (0 -> 0.48): Spread constellation converges into centered stack
+    const convergeT = reducedMotion ? 1 : easeInOutCubic(clamp(progress / 0.48, 0, 1));
+
+    const spreadPoses: StackSlotPose[] = [
+      { x: -spreadX, y: -16, scale: 0.84, z: 16 },
+      { x: 0, y: 0, scale: 1.0, z: 30 },
+      { x: spreadX, y: 20, scale: 0.86, z: 20 },
+    ];
+
+    const stackCard1Front: StackSlotPose[] = [
+      { x: 0, y: 15, scale: 0.94, z: 20 },
+      { x: 0, y: 0, scale: 1.0, z: 30 },
+      { x: 0, y: -15, scale: 0.9, z: 10 },
+    ];
+
+    const stackCard2Front: StackSlotPose[] = [
+      { x: 0, y: -15, scale: 0.9, z: 10 },
+      { x: 0, y: 15, scale: 0.94, z: 20 },
+      { x: 0, y: 0, scale: 1.0, z: 30 },
+    ];
+
+    const stackCard0Front: StackSlotPose[] = [
+      { x: 0, y: 0, scale: 1.0, z: 30 },
+      { x: 0, y: -15, scale: 0.9, z: 10 },
+      { x: 0, y: 15, scale: 0.94, z: 20 },
+    ];
+
+    let poses: StackSlotPose[];
+    let nextActive = 1;
+
+    if (progress <= 0.54) {
+      poses = spreadPoses.map((startPose, idx) => ({
+        x: lerp(startPose.x, stackCard1Front[idx].x, convergeT),
+        y: lerp(startPose.y, stackCard1Front[idx].y, convergeT),
+        scale: lerp(startPose.scale, stackCard1Front[idx].scale, convergeT),
+        z: convergeT > 0.5 ? stackCard1Front[idx].z : startPose.z,
+      }));
+      nextActive = 1;
+    } else if (progress <= 0.77) {
+      const t = easeInOutCubic(clamp((progress - 0.54) / 0.23, 0, 1));
+      const arc = Math.sin(Math.PI * t);
+      poses = stackCard1Front.map((fromPose, idx) => {
+        const toPose = stackCard2Front[idx];
+        const peelOffset = idx === 2 ? arc * peelX : idx === 1 ? -arc * peelX * 0.38 : 0;
+        return {
+          x: lerp(fromPose.x, toPose.x, t) + peelOffset,
+          y: lerp(fromPose.y, toPose.y, t),
+          scale: lerp(fromPose.scale, toPose.scale, t),
+          z: t >= 0.48 ? toPose.z : fromPose.z,
+        };
+      });
+      nextActive = t >= 0.48 ? 2 : 1;
+    } else {
+      const t = easeInOutCubic(clamp((progress - 0.77) / 0.23, 0, 1));
+      const arc = Math.sin(Math.PI * t);
+      poses = stackCard2Front.map((fromPose, idx) => {
+        const toPose = stackCard0Front[idx];
+        const peelOffset = idx === 0 ? -arc * peelX : idx === 2 ? arc * peelX * 0.38 : 0;
+        return {
+          x: lerp(fromPose.x, toPose.x, t) + peelOffset,
+          y: lerp(fromPose.y, toPose.y, t),
+          scale: lerp(fromPose.scale, toPose.scale, t),
+          z: t >= 0.48 ? toPose.z : fromPose.z,
+        };
+      });
+      nextActive = t >= 0.48 ? 0 : 2;
+    }
+
+    for (let i = 0; i < cardRefs.current.length; i += 1) {
+      const card = cardRefs.current[i];
+      const pose = poses[i];
+      if (!card || !pose) continue;
+
+      card.style.transform = `translate3d(calc(-50% + ${pose.x.toFixed(2)}px), calc(-50% + ${pose.y.toFixed(2)}px), 0) scale(${pose.scale.toFixed(3)})`;
+      card.style.zIndex = String(pose.z);
+      card.dataset.active = i === nextActive ? "true" : "false";
+      card.dataset.stacked = convergeT > 0.72 ? "true" : "false";
+    }
+
+    const wordX = lerp(wordOffsetClose, wordOffsetOpen, convergeT);
+    const wordScale = lerp(0.86, 1.08, convergeT);
+    const wordOpacity = lerp(0.24, 0.78, convergeT);
+
+    if (leftWordRef.current) {
+      leftWordRef.current.style.transform = `translate3d(${(-wordX).toFixed(2)}px, 0, 0) scale(${wordScale.toFixed(3)})`;
+      leftWordRef.current.style.opacity = wordOpacity.toFixed(3);
+    }
+    if (rightWordRef.current) {
+      rightWordRef.current.style.transform = `translate3d(${wordX.toFixed(2)}px, 0, 0) scale(${wordScale.toFixed(3)})`;
+      rightWordRef.current.style.opacity = wordOpacity.toFixed(3);
+    }
+  }, []);
+
+  const measureMetrics = useCallback(() => {
+    const section = sectionRef.current;
+    const sticky = stickyRef.current;
+    const viewport = viewportRef.current;
+    if (!section || !sticky || !viewport) return;
+
+    const currentScrollY = getSmoothScrollY();
+    const sectionTop = window.scrollY + section.getBoundingClientRect().top;
+    const scrollable = Math.max(1, section.offsetHeight - sticky.offsetHeight);
+    const firstCard = cardRefs.current[0];
+    const cardWidth = firstCard?.offsetWidth || Math.min(viewport.clientWidth * 0.72, 320);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    metricsRef.current = {
+      sectionTop,
+      scrollable,
+      viewportWidth: viewport.clientWidth,
+      cardWidth,
+      reducedMotion,
+    };
+
+    applyScrollPosition(currentScrollY);
+  }, [applyScrollPosition]);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const scheduleMeasure = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        measureMetrics();
+      });
+    };
+
+    const handleNativeScroll = () => {
+      if (isSmoothScrollActive()) return;
+      applyScrollPosition(window.scrollY);
+    };
+
+    measureMetrics();
+    void document.fonts?.ready.then(scheduleMeasure);
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(scheduleMeasure)
+        : null;
+    if (resizeObserver) {
+      if (viewportRef.current) resizeObserver.observe(viewportRef.current);
+      if (sectionRef.current) resizeObserver.observe(sectionRef.current);
+    }
+
+    const unsubscribeSmooth = subscribeSmoothScroll((lenis) => {
+      applyScrollPosition(lenis.scroll);
+    });
+
+    window.addEventListener("scroll", handleNativeScroll, { passive: true });
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unsubscribeSmooth();
+      resizeObserver?.disconnect();
+      window.removeEventListener("scroll", handleNativeScroll);
+      window.removeEventListener("resize", scheduleMeasure);
+    };
+  }, [applyScrollPosition, measureMetrics]);
 
   useEffect(() => {
     if (!selectedWorkflow) return;
@@ -154,86 +363,80 @@ const WorkflowShowcase = () => {
       : null;
 
   return (
-    <section ref={sectionRef} className="workflow-showcase" aria-labelledby="workflow-showcase-title">
-      <div className="workflow-showcase-heading">
-        <div>
-          <p className="workflow-showcase-kicker">SYSTEMS THAT KEEP THINGS MOVING</p>
-          <h2 id="workflow-showcase-title">Workflow showcase</h2>
-          <p className="workflow-showcase-intro">
-            Open a folder to explore how each workflow connects its steps.
-          </p>
-        </div>
-        <div className="workflow-showcase-meta">
-          <div className="workflow-typing-badge">
-            <img src={typingFastGif} alt="Cat typing fast" />
-            <span>3AM AUTOMATING</span>
+    <section ref={sectionRef} id="workflows" className="workflow-showcase workflow-runway" aria-label="Workflow showcase">
+      <div ref={stickyRef} className="workflow-sticky-stage">
+        <div ref={viewportRef} className="workflow-converge-viewport">
+          <div className="workflow-backdrop-word" aria-hidden="true">
+            <span ref={leftWordRef} className="workflow-backdrop-pair is-left">FL</span>
+            <span ref={rightWordRef} className="workflow-backdrop-pair is-right">OW</span>
           </div>
-          <span className="workflow-showcase-status">
-            <span aria-hidden="true" />
-            {workflows.length} WORKFLOWS
-          </span>
-        </div>
-      </div>
 
-      <div className="workflow-showcase-grid">
-        {workflows.map((workflow, index) => (
-          <button
-            className="workflow-folder"
-            key={workflow.title}
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={`Open ${workflow.category.toLowerCase()} workflow folder`}
-            onClick={(event) => openWorkflow(workflow, event.currentTarget)}
-            style={{ "--workflow-index": index } as React.CSSProperties}
-          >
-            <span className="workflow-folder-stack" aria-hidden="true">
-              <span className="workflow-folder-sheet workflow-folder-sheet-back">
-                <span className="workflow-folder-sheet-summary">
-                  <small>WORKFLOW TYPE</small>
-                  <strong>{workflow.title}</strong>
-                  <em>{workflow.description}</em>
-                  <span className="workflow-folder-sheet-steps">
-                    {workflow.steps.map((step, stepIndex) => (
-                      <span key={step.title}>
-                        <b>0{stepIndex + 1}</b>
-                        {step.title}
+          <div className="workflow-converge-stage">
+            {workflows.map((workflow, index) => (
+              <button
+                ref={(el) => {
+                  cardRefs.current[index] = el;
+                }}
+                className="workflow-folder workflow-converge-card"
+                key={workflow.title}
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`Open ${workflow.category.toLowerCase()} workflow folder`}
+                onClick={(event) => openWorkflow(workflow, event.currentTarget)}
+                style={{ "--workflow-index": index } as React.CSSProperties}
+                data-active={index === 1 ? "true" : "false"}
+              >
+                <span className="workflow-folder-stack" aria-hidden="true">
+                  <span className="workflow-folder-sheet workflow-folder-sheet-back">
+                    <span className="workflow-folder-sheet-summary">
+                      <small>WORKFLOW TYPE</small>
+                      <strong>{workflow.title}</strong>
+                      <em>{workflow.description}</em>
+                      <span className="workflow-folder-sheet-steps">
+                        {workflow.steps.map((step, stepIndex) => (
+                          <span key={step.title}>
+                            <b>0{stepIndex + 1}</b>
+                            {step.title}
+                          </span>
+                        ))}
                       </span>
-                    ))}
-                  </span>
-                </span>
-              </span>
-              <span className="workflow-folder-sheet workflow-folder-sheet-middle">
-                <span className="workflow-folder-sheet-summary">
-                  <small>WORKFLOW 0{index + 1}</small>
-                  <strong>{workflow.steps.length} connected steps</strong>
-                  <em>{workflow.tools.slice(0, 3).join("  ·  ")}</em>
-                  <span className="workflow-folder-sheet-meta">
-                    <span><b>STATUS</b> READY</span>
-                    <span><b>FLOW</b> ACTIVE</span>
-                  </span>
-                </span>
-              </span>
-              <span className="workflow-folder-sheet workflow-folder-sheet-front">
-                <span className="workflow-folder-grip" />
-                <span className="workflow-folder-preview-title">Workflow preview</span>
-                <span className="workflow-folder-preview-steps">
-                  {workflow.steps.map((step, stepIndex) => (
-                    <span className="workflow-folder-preview-step" key={step.title}>
-                      <span>{stepIndex + 1}</span>
-                      <strong>{step.title}</strong>
-                      <i />
                     </span>
-                  ))}
+                  </span>
+                  <span className="workflow-folder-sheet workflow-folder-sheet-middle">
+                    <span className="workflow-folder-sheet-summary">
+                      <small>WORKFLOW 0{index + 1}</small>
+                      <strong>{workflow.steps.length} connected steps</strong>
+                      <em>{workflow.tools.slice(0, 3).join("  ·  ")}</em>
+                      <span className="workflow-folder-sheet-meta">
+                        <span><b>STATUS</b> READY</span>
+                        <span><b>FLOW</b> ACTIVE</span>
+                      </span>
+                    </span>
+                  </span>
+                  <span className="workflow-folder-sheet workflow-folder-sheet-front">
+                    <span className="workflow-folder-grip" />
+                    <span className="workflow-folder-preview-title">Workflow preview</span>
+                    <span className="workflow-folder-preview-steps">
+                      {workflow.steps.map((step, stepIndex) => (
+                        <span className="workflow-folder-preview-step" key={step.title}>
+                          <span>{stepIndex + 1}</span>
+                          <strong>{step.title}</strong>
+                          <i />
+                        </span>
+                      ))}
+                    </span>
+                  </span>
                 </span>
-              </span>
-            </span>
-            <span className="workflow-folder-name">{workflow.title}</span>
-            <span className="workflow-folder-description">{workflow.description}</span>
-            <span className="workflow-folder-open">
-              OPEN WORKFLOW <MdArrowForward aria-hidden="true" />
-            </span>
-          </button>
-        ))}
+                <span className="workflow-folder-bar">
+                  <span className="workflow-folder-name">{workflow.title}</span>
+                  <span className="workflow-folder-open" aria-hidden="true">
+                    <MdArrowForward />
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {selectedWorkflow && portalTarget && createPortal(
