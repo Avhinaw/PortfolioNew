@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { MdClose } from "react-icons/md";
+import { useBlackholePresence } from "../hooks/useBlackholePresence";
 import TrainspottingGame from "./TrainspottingGame";
 import crunchyCatGif from "../assets/gifs/crunchy-cat.gif";
 
@@ -22,17 +23,19 @@ const GameModal = ({ isOpen, onClose }: GameModalProps) => {
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const { shouldRender, isClosing } = useBlackholePresence(isOpen);
+
+  if (!shouldRender) return null;
 
   return (
     <div
-      className="game-modal-backdrop"
+      className={`game-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`}
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !isClosing) onClose();
       }}
     >
-      <section className="game-modal trainspotting-modal" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
+      <section className="game-modal trainspotting-modal blackhole-content" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
         <div className="game-modal-heading float-right">
           <span className="game-crunch-badge">
             <img src={crunchyCatGif} alt="Crunchy cat gaming" />

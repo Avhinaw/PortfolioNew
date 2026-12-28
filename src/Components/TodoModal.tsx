@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MdAdd, MdCheck, MdClose, MdDeleteOutline } from "react-icons/md";
+import { useBlackholePresence } from "../hooks/useBlackholePresence";
 import happyCatGif from "../assets/gifs/happy-cat.gif";
 import catThumbsUpGif from "../assets/gifs/cat-thumbs-up.gif";
 
@@ -69,16 +70,22 @@ const TodoModal = ({ isOpen, onClose }: TodoModalProps) => {
     setTodos((current) => current.filter((todo) => todo.id !== id));
   };
 
-  if (!isOpen) return null;
+  const { shouldRender, isClosing } = useBlackholePresence(isOpen);
+
+  if (!shouldRender) return null;
 
   const completedCount = todos.filter((todo) => todo.done).length;
 
   return (
-    <div className="todo-modal-backdrop" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
+    <div
+      className={`todo-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`}
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isClosing) onClose();
+      }}
+    >
       <section
-        className="todo-modal"
+        className="todo-modal blackhole-content"
         role="dialog"
         aria-modal="true"
         aria-labelledby="todo-modal-title"

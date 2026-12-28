@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { useBlackholePresence } from "../hooks/useBlackholePresence";
 import {
   MdCallEnd,
   MdClose,
@@ -305,6 +306,7 @@ const VideoCallWidget = () => {
   const toggleCamera = () => { const track = streamRef.current?.getVideoTracks()[0]; if (track) { track.enabled = !track.enabled; setCameraEnabled(track.enabled); } };
   const reset = () => { cleanupCall(); setMeeting(null); setRoomId(null); roomRef.current = null; tokenRef.current = null; setError(null); setEndReason(null); setState("closed"); };
   const unavailable = availability?.available === false || availability?.busy === true;
+  const { shouldRender, isClosing } = useBlackholePresence(isOpen);
 
   return (
     <>
@@ -319,21 +321,21 @@ const VideoCallWidget = () => {
         <span><strong>Let’s talk</strong><small>Video call</small></span>
       </button>
 
-      {isOpen && (
+      {shouldRender && (
         <div
-          className="video-call-modal-backdrop"
+          className={`video-call-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false);
+            if (event.target === event.currentTarget && !isClosing) setIsOpen(false);
           }}
         >
           <div
-            className="video-call-shell"
+            className="video-call-shell blackhole-content"
             role="dialog"
             aria-modal="true"
             aria-labelledby="video-call-heading"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setIsOpen(false);
+              if (event.target === event.currentTarget && !isClosing) setIsOpen(false);
             }}
           >
             <div className="video-call-burst-topbar">

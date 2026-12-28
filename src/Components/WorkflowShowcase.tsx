@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBlackholeValue } from "../hooks/useBlackholePresence";
 import {
   MdArrowBack,
   MdArrowForward,
@@ -159,7 +160,11 @@ const WorkflowShowcase = () => {
   const [simRunning, setSimRunning] = useState(false);
   const [simDone, setSimDone] = useState(false);
 
+  const { renderedValue: renderedIndex, isClosing: isWorkflowClosing } = useBlackholeValue(selectedIndex);
+  const { renderedValue: renderedZoomedImage, isClosing: isImageClosing } = useBlackholeValue(zoomedImage);
+
   const selectedWorkflow = selectedIndex !== null ? workflows[selectedIndex] : null;
+  const renderedWorkflow = renderedIndex !== null ? workflows[renderedIndex] : null;
   const simTimerRef = useRef<number | undefined>(undefined);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -523,26 +528,26 @@ const WorkflowShowcase = () => {
         </div>
       </div>
 
-      {selectedWorkflow && selectedIndex !== null && portalTarget && createPortal(
+      {renderedWorkflow && renderedIndex !== null && portalTarget && createPortal(
         <div
-          className="workflow-cards-backdrop"
+          className={`workflow-cards-backdrop blackhole-backdrop ${isWorkflowClosing ? "is-closing" : ""}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
+            if (event.target === event.currentTarget && !isWorkflowClosing) {
               resetSimulation();
               setSelectedIndex(null);
             }
           }}
         >
           <div
-            className="workflow-cards-shell"
+            className="workflow-cards-shell blackhole-content"
             role="dialog"
             aria-modal={zoomedImage ? undefined : true}
             aria-labelledby="workflow-burst-title"
             aria-describedby="workflow-burst-description"
             aria-hidden={zoomedImage ? true : undefined}
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) {
+              if (event.target === event.currentTarget && !isWorkflowClosing) {
                 resetSimulation();
                 setSelectedIndex(null);
               }
@@ -559,7 +564,7 @@ const WorkflowShowcase = () => {
                   <MdArrowBack aria-hidden="true" />
                 </button>
                 <span className="workflow-cards-counter">
-                  FLOW {String(selectedIndex + 1).padStart(2, "0")} / {String(workflows.length).padStart(2, "0")}
+                  FLOW {String(renderedIndex + 1).padStart(2, "0")} / {String(workflows.length).padStart(2, "0")}
                 </span>
                 <button
                   type="button"
@@ -586,7 +591,7 @@ const WorkflowShowcase = () => {
               </button>
             </div>
 
-            <div className="workflow-cards-grid" key={selectedWorkflow.title}>
+            <div className="workflow-cards-grid" key={renderedWorkflow.title}>
               {/* Card 01: Gen-Z Vibe / TL;DR */}
               <article
                 className="workflow-burst-card workflow-burst-card--vibe"
@@ -602,16 +607,16 @@ const WorkflowShowcase = () => {
               >
                 <div className="workflow-burst-card-head">
                   <span className="workflow-burst-card-num">01 // THE VIBE</span>
-                  <span className="workflow-burst-pill">{selectedWorkflow.vibeBadge}</span>
+                  <span className="workflow-burst-pill">{renderedWorkflow.vibeBadge}</span>
                 </div>
-                <p className="workflow-burst-kicker">{selectedWorkflow.category}</p>
-                <h2 id="workflow-burst-title">{selectedWorkflow.title}</h2>
+                <p className="workflow-burst-kicker">{renderedWorkflow.category}</p>
+                <h2 id="workflow-burst-title">{renderedWorkflow.title}</h2>
                 <p id="workflow-burst-description" className="workflow-burst-desc">
-                  {selectedWorkflow.description}
+                  {renderedWorkflow.description}
                 </p>
                 <div className="workflow-burst-callout">
                   <MdBolt aria-hidden="true" />
-                  <span>{selectedWorkflow.genzTagline}</span>
+                  <span>{renderedWorkflow.genzTagline}</span>
                 </div>
               </article>
 
@@ -630,10 +635,10 @@ const WorkflowShowcase = () => {
               >
                 <div className="workflow-burst-card-head">
                   <span className="workflow-burst-card-num">02 // HOW IT COOKS</span>
-                  <span className="workflow-burst-pill">{selectedWorkflow.steps.length} MOVES</span>
+                  <span className="workflow-burst-pill">{renderedWorkflow.steps.length} MOVES</span>
                 </div>
                 <ol className="workflow-burst-steps">
-                  {selectedWorkflow.steps.map((step, index) => {
+                  {renderedWorkflow.steps.map((step, index) => {
                     const isActive = index === activeStepIndex;
                     const isCompleted = simDone || (simRunning && index < activeStepIndex);
                     return (
@@ -676,7 +681,7 @@ const WorkflowShowcase = () => {
                 </div>
 
                 <div className="workflow-burst-receipts">
-                  {selectedWorkflow.receipts.map((item) => (
+                  {renderedWorkflow.receipts.map((item) => (
                     <div className="workflow-burst-stat" key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.value}</strong>
@@ -684,9 +689,9 @@ const WorkflowShowcase = () => {
                   ))}
                 </div>
 
-                {selectedWorkflow.consentBranches && (
+                {renderedWorkflow.consentBranches && (
                   <div className="workflow-burst-branches">
-                    {selectedWorkflow.consentBranches.map((branch) => (
+                    {renderedWorkflow.consentBranches.map((branch) => (
                       <div
                         className={`workflow-burst-branch ${branch.allowed ? "is-allowed" : "is-blocked"}`}
                         key={branch.title}
@@ -700,7 +705,7 @@ const WorkflowShowcase = () => {
                 )}
 
                 <div className="workflow-burst-tools" aria-label="Workflow technologies">
-                  {selectedWorkflow.tools.map((tool) => (
+                  {renderedWorkflow.tools.map((tool) => (
                     <span key={tool}>{tool}</span>
                   ))}
                 </div>
@@ -721,16 +726,16 @@ const WorkflowShowcase = () => {
               >
                 <div className="workflow-burst-card-head">
                   <span className="workflow-burst-card-num">
-                    {selectedWorkflow.images ? "04 // SCREENSHOT RECEIPTS" : "04 // LIVE VIBE RUNNER"}
+                    {renderedWorkflow.images ? "04 // SCREENSHOT RECEIPTS" : "04 // LIVE VIBE RUNNER"}
                   </span>
                   <span className="workflow-burst-pill">
-                    {selectedWorkflow.images ? "TAP TO ZOOM" : simDone ? "SHIPPED FR 🔥" : simRunning ? "COOKING..." : "INTERACTIVE"}
+                    {renderedWorkflow.images ? "TAP TO ZOOM" : simDone ? "SHIPPED FR 🔥" : simRunning ? "COOKING..." : "INTERACTIVE"}
                   </span>
                 </div>
 
-                {selectedWorkflow.images ? (
+                {renderedWorkflow.images ? (
                   <div className="workflow-burst-gallery">
-                    {selectedWorkflow.images.map((image) => (
+                    {renderedWorkflow.images.map((image) => (
                       <figure
                         className={`workflow-burst-shot ${image.variant === "portrait" ? "is-portrait" : ""}`}
                         key={image.src}
@@ -760,8 +765,8 @@ const WorkflowShowcase = () => {
                         <small>flow-runner.sh</small>
                       </div>
                       <div className="workflow-burst-terminal-body">
-                        <p className="is-cmd">$ run &quot;{selectedWorkflow.title.toLowerCase()}&quot;</p>
-                        {selectedWorkflow.steps.map((step, idx) => {
+                        <p className="is-cmd">$ run &quot;{renderedWorkflow.title.toLowerCase()}&quot;</p>
+                        {renderedWorkflow.steps.map((step, idx) => {
                           const active = (simRunning || simDone) && idx === activeStepIndex;
                           const passed = simDone || (simRunning && idx < activeStepIndex);
                           return (
@@ -802,16 +807,16 @@ const WorkflowShowcase = () => {
         portalTarget,
       )}
 
-      {zoomedImage && portalTarget && createPortal(
+      {renderedZoomedImage && portalTarget && createPortal(
         <div
-          className="workflow-image-viewer-backdrop"
+          className={`workflow-image-viewer-backdrop blackhole-backdrop ${isImageClosing ? "is-closing" : ""}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeImageViewer();
+            if (event.target === event.currentTarget && !isImageClosing) closeImageViewer();
           }}
         >
           <section
-            className="workflow-image-viewer"
+            className="workflow-image-viewer blackhole-content"
             role="dialog"
             aria-modal="true"
             aria-labelledby="workflow-image-viewer-caption"
@@ -825,8 +830,8 @@ const WorkflowShowcase = () => {
             >
               <MdClose aria-hidden="true" />
             </button>
-            <img src={zoomedImage.src} alt={zoomedImage.alt} />
-            <p id="workflow-image-viewer-caption">{zoomedImage.caption}</p>
+            <img src={renderedZoomedImage.src} alt={renderedZoomedImage.alt} />
+            <p id="workflow-image-viewer-caption">{renderedZoomedImage.caption}</p>
           </section>
         </div>,
         portalTarget,

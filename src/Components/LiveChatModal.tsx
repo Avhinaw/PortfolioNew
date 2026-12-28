@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { MdBolt, MdClose, MdMailOutline, MdSend } from "react-icons/md";
+import { useBlackholePresence } from "../hooks/useBlackholePresence";
 import catFlowersGif from "../assets/gifs/cat-flowers-cat-flower.gif";
 import catLikeGif from "../assets/gifs/cat-like.gif";
 import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
@@ -519,25 +520,27 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
     void refreshAvailability();
   };
 
-  if (!isOpen) return null;
+  const { shouldRender, isClosing } = useBlackholePresence(isOpen);
+
+  if (!shouldRender) return null;
 
   const unavailable = availability?.available === false;
 
   return (
     <div
-      className="live-chat-backdrop"
+      className={`live-chat-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`}
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !isClosing) onClose();
       }}
     >
       <div
-        className="live-chat-shell"
+        className="live-chat-shell blackhole-content"
         role="dialog"
         aria-modal="true"
         aria-labelledby="live-chat-heading"
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) onClose();
+          if (event.target === event.currentTarget && !isClosing) onClose();
         }}
       >
         <div className="live-chat-burst-topbar">

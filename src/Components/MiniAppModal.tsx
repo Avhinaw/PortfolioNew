@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MdClose, MdMailOutline, MdOpenInNew, MdRadar } from "react-icons/md";
+import { useBlackholeValue } from "../hooks/useBlackholePresence";
 import { skillMapNodes } from "../data/SkillMap";
 import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
 import catCuteGif from "../assets/gifs/cat-cute.gif";
@@ -42,10 +43,12 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
     return [...groups.entries()].map(([group, value]) => ({ group, average: Math.round(value.total / value.count), count: value.count }));
   }, []);
 
-  if (!app) return null;
+  const { renderedValue: renderedApp, isClosing } = useBlackholeValue(app);
+
+  if (!renderedApp) return null;
 
   const content = (() => {
-    if (app === "signal") {
+    if (renderedApp === "signal") {
       return (
         <div className="mini-signal-app">
           <div className="mini-signal-summary"><MdRadar aria-hidden="true" /><div><strong>Skill signal online</strong><span>10 nodes are broadcasting from the tracker.</span></div></div>
@@ -54,7 +57,7 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
       );
     }
 
-    if (app === "contact") {
+    if (renderedApp === "contact") {
       return (
         <div className="mini-contact-app">
           <div className="mini-contact-hero">
@@ -81,12 +84,12 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
     );
   })();
 
-  const title = app === "signal" ? "Signal Board" : app === "contact" ? "Direct Line" : "Local Time";
-  const description = app === "signal" ? "A quick read of the skill network." : app === "contact" ? "A simple way to send the next brief." : "A small time anchor for the person browsing.";
+  const title = renderedApp === "signal" ? "Signal Board" : renderedApp === "contact" ? "Direct Line" : "Local Time";
+  const description = renderedApp === "signal" ? "A quick read of the skill network." : renderedApp === "contact" ? "A simple way to send the next brief." : "A small time anchor for the person browsing.";
 
   return (
-    <div className="mini-app-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="mini-app-modal" role="dialog" aria-modal="true" aria-labelledby="mini-app-title">
+    <div className={`mini-app-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !isClosing) onClose(); }}>
+      <section className="mini-app-modal blackhole-content" role="dialog" aria-modal="true" aria-labelledby="mini-app-title">
         <div className="mini-app-heading"><div><p>Mini app / utility layer</p><h2 id="mini-app-title">{title}</h2><span>{description}</span></div><button type="button" onClick={onClose} aria-label="Close mini app"><MdClose aria-hidden="true" /></button></div>
         <div className="mini-app-content">{content}</div>
       </section>

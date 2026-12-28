@@ -9098,4 +9098,248 @@ body.ai-modal-open {
   .hero-playground::before {
     display: none;
   }
+
+  .blackhole-backdrop.blackhole-backdrop,
+  .blackhole-backdrop.blackhole-backdrop::before,
+  .blackhole-backdrop.blackhole-backdrop::after,
+  .blackhole-backdrop .blackhole-content,
+  .blackhole-backdrop.is-closing .workflow-burst-card,
+  .blackhole-backdrop.is-closing .live-chat-burst-card,
+  .blackhole-backdrop.is-closing .video-call-burst-card {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Universal Blackhole Singularity Modal Open / Close Transitions
+   ========================================================================== */
+
+.blackhole-backdrop.blackhole-backdrop {
+  animation: blackhole-backdrop-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.blackhole-backdrop.blackhole-backdrop > .blackhole-content {
+  position: relative;
+  z-index: 2;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+  animation: blackhole-suck-out 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Event horizon dark void core */
+.blackhole-backdrop.blackhole-backdrop::before {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(74vw, 25rem);
+  height: min(74vw, 25rem);
+  pointer-events: none;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(2, 4, 8, 0.98) 0%,
+    rgba(2, 4, 8, 0.88) 34%,
+    color-mix(in srgb, var(--accent, #8cf3c6) 14%, transparent) 58%,
+    transparent 74%
+  );
+  transform: translate3d(-50%, -50%, 0) scale(0.05);
+  animation: blackhole-core-open 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Accretion halo ring */
+.blackhole-backdrop.blackhole-backdrop::after {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(62vw, 20rem);
+  height: min(62vw, 20rem);
+  pointer-events: none;
+  content: '';
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent, #8cf3c6) 68%, transparent);
+  box-shadow:
+    0 0 42px color-mix(in srgb, var(--accent, #8cf3c6) 44%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--accent, #8cf3c6) 28%, transparent);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--accent, #8cf3c6) 28%, transparent) 85deg,
+    transparent 190deg,
+    color-mix(in srgb, var(--accent, #8cf3c6) 20%, transparent) 295deg,
+    transparent 360deg
+  );
+  transform: translate3d(-50%, -50%, 0) scale(0.05);
+  animation: blackhole-ring-open 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Closing state: everything gets sucked back into the singularity */
+.blackhole-backdrop.blackhole-backdrop.is-closing {
+  pointer-events: none;
+  animation: blackhole-backdrop-out 430ms ease both;
+}
+
+.blackhole-backdrop.blackhole-backdrop.is-closing > .blackhole-content {
+  pointer-events: none;
+  animation: blackhole-suck-in 410ms cubic-bezier(0.62, 0.04, 0.95, 0.28) both;
+}
+
+.blackhole-backdrop.blackhole-backdrop.is-closing::before {
+  animation: blackhole-core-close 420ms cubic-bezier(0.55, 0.04, 0.95, 0.28) both;
+}
+
+.blackhole-backdrop.blackhole-backdrop.is-closing::after {
+  animation: blackhole-ring-close 430ms cubic-bezier(0.55, 0.04, 0.95, 0.28) both;
+}
+
+.blackhole-backdrop.is-closing .workflow-burst-card,
+.blackhole-backdrop.is-closing .live-chat-burst-card,
+.blackhole-backdrop.is-closing .video-call-burst-card {
+  animation: blackhole-card-suck-in 360ms cubic-bezier(0.62, 0.04, 0.95, 0.28) both;
+  animation-delay: calc(var(--burst-index, 0) * 24ms);
+}
+
+@keyframes blackhole-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blackhole-backdrop-out {
+  0%,
+  55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blackhole-suck-out {
+  0% {
+    opacity: 0;
+    filter: blur(12px) brightness(1.32);
+    transform: scale(0.05) rotate(-14deg);
+  }
+
+  60% {
+    opacity: 1;
+    filter: blur(0px) brightness(1.04);
+    transform: scale(1.024) rotate(1.1deg);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes blackhole-suck-in {
+  0% {
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+    transform: scale(1) rotate(0deg);
+  }
+
+  35% {
+    opacity: 0.95;
+    filter: blur(1.5px) brightness(1.08);
+    transform: scale(0.82) rotate(4.5deg);
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(14px) brightness(1.4);
+    transform: scale(0.02) rotate(24deg);
+  }
+}
+
+@keyframes blackhole-card-suck-in {
+  0% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--card-tilt, 0deg));
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(var(--burst-x, 0px), var(--burst-y, 20px), 0) scale(0.18) rotate(calc(var(--burst-from-rot, -4deg) * -1.8));
+  }
+}
+
+@keyframes blackhole-core-open {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(0.04);
+  }
+
+  42% {
+    opacity: 0.85;
+    transform: translate3d(-50%, -50%, 0) scale(1.18);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.55);
+  }
+}
+
+@keyframes blackhole-core-close {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.6);
+  }
+
+  45% {
+    opacity: 0.96;
+    transform: translate3d(-50%, -50%, 0) scale(0.82);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.01);
+  }
+}
+
+@keyframes blackhole-ring-open {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(0.04) rotate(-180deg);
+  }
+
+  48% {
+    opacity: 0.82;
+    transform: translate3d(-50%, -50%, 0) scale(1.15) rotate(-10deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.5) rotate(28deg);
+  }
+}
+
+@keyframes blackhole-ring-close {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.48) rotate(0deg);
+  }
+
+  38% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -50%, 0) scale(0.76) rotate(135deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.01) rotate(320deg);
+  }
 }

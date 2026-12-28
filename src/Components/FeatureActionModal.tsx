@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MdClose, MdOpenInNew, MdSearch } from "react-icons/md";
+import { useBlackholeValue } from "../hooks/useBlackholePresence";
 import Project from "../data/Project";
 import { featureSuggestions, type FeatureSuggestionId } from "../data/FeatureSuggestion";
 
@@ -28,16 +29,18 @@ const FeatureActionModal = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [action, onClose]);
 
-  if (!action) return null;
+  const { renderedValue: renderedAction, isClosing } = useBlackholeValue(action);
 
-  const suggestion = featureSuggestions.find((item) => item.id === action);
+  if (!renderedAction) return null;
+
+  const suggestion = featureSuggestions.find((item) => item.id === renderedAction);
   const firstProject = Project[0];
   const filteredProjects = Project.filter((project) =>
     `${project.title} ${project.description}`.toLowerCase().includes(search.toLowerCase()),
   );
 
   const content = (() => {
-    switch (action) {
+    switch (renderedAction) {
       case "live-preview":
         return (
           <>
@@ -84,8 +87,8 @@ const FeatureActionModal = ({
   })();
 
   return (
-    <div className="feature-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="feature-modal" role="dialog" aria-modal="true" aria-labelledby="feature-modal-title">
+    <div className={`feature-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !isClosing) onClose(); }}>
+      <section className="feature-modal blackhole-content" role="dialog" aria-modal="true" aria-labelledby="feature-modal-title">
         <div className="feature-modal-heading"><div><p className="feature-modal-kicker">Feature suggestion</p><h2 id="feature-modal-title">{suggestion?.label}</h2><span>{suggestion?.description}</span></div><button type="button" className="feature-modal-close" onClick={onClose} aria-label="Close feature panel"><MdClose aria-hidden="true" /></button></div>
         <div className="feature-modal-content">{content}</div>
       </section>
