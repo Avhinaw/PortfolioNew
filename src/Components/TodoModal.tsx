@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MdAdd, MdCheck, MdClose, MdDeleteOutline } from "react-icons/md";
 import happyCatGif from "../assets/gifs/happy-cat.gif";
+import catThumbsUpGif from "../assets/gifs/cat-thumbs-up.gif";
 
 type TodoItem = {
   id: number;
@@ -112,12 +113,17 @@ const TodoModal = ({ isOpen, onClose }: TodoModalProps) => {
             <p className="todo-empty">Nothing pending. Add the next move.</p>
           ) : (
             <>
-              {completedCount === todos.length && (
+              {completedCount === todos.length ? (
                 <div className="todo-celebrate">
                   <img src={happyCatGif} alt="Happy cat celebrating completed tasks" />
                   <span>All tasks crushed!</span>
                 </div>
-              )}
+              ) : completedCount > 0 ? (
+                <div className="todo-celebrate">
+                  <img src={catThumbsUpGif} alt="Cat giving thumbs up" />
+                  <span>Nice momentum — keep shipping!</span>
+                </div>
+              ) : null}
               {todos.map((todo) => (
                 <div className={`todo-item ${todo.done ? "is-done" : ""}`} key={todo.id}>
                   <button type="button" className="todo-check" onClick={() => toggleTodo(todo.id)} aria-label={todo.done ? `Mark ${todo.text} incomplete` : `Complete ${todo.text}`}>

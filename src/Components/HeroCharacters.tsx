@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { MdVolumeOff, MdVolumeUp, MdOpenInFull, MdCloseFullscreen } from "react-icons/md";
 import faceOne from "../assets/charaters/img1.webp";
 import faceTwo from "../assets/charaters/img2.webp";
 import danceVideo from "../assets/charaters/viedd.mp4";
@@ -277,8 +276,6 @@ const HeroCharacters = () => {
   const [globalSparks, setGlobalSparks] = useState<Spark[]>([]);
   const [hitNodeId, setHitNodeId] = useState<string | null>(null);
   const [isDancing, setIsDancing] = useState(false);
-  const [isVideoExpanded, setIsVideoExpanded] = useState(false);
-  const [isVideoMuted, setIsVideoMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleTimersRef = useRef<[number | undefined, number | undefined]>([undefined, undefined]);
@@ -361,9 +358,9 @@ const HeroCharacters = () => {
     const v = videoRef.current;
     if (!v) return;
     v.defaultMuted = true;
-    v.muted = isVideoMuted;
+    v.muted = true;
     void v.play().catch(() => {});
-  }, [isVideoMuted]);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -1032,47 +1029,6 @@ const HeroCharacters = () => {
     );
   };
 
-  const toggleVideoExpanded = () => {
-    const nextExpanded = !isVideoExpanded;
-    setIsVideoExpanded(nextExpanded);
-
-    if (nextExpanded) {
-      const stage = stageRef.current;
-      const rect = stage?.getBoundingClientRect();
-      const w = rect?.width ?? 360;
-      const h = rect?.height ?? 320;
-      const irlQuotes = [
-        ["LET HIM COOK!!", "10/10 MOVES!"],
-        ["REAL FOOTAGE!!", "GO ABHINAV!!"],
-      ];
-
-      actorsRef.current.forEach((actor, idx) => {
-        actor.state = "dance";
-        actor.danceMove = idx === 0 ? "lungi" : "bump";
-        actor.dancePhase = idx * 0.8;
-        actor.tx = idx === 0 ? w * 0.16 : w * 0.84;
-        actor.ty = h * 0.78;
-        actor.facing = idx === 0 ? 1 : -1;
-        actor.hopVz = 150;
-        actor.timer = 4.2;
-        showBubble(idx as 0 | 1, irlQuotes[idx][Math.floor(Math.random() * irlQuotes[idx].length)], 2400);
-      });
-      emitSparks(w * 0.5, h * 0.4, "IRL MODE!", ["♪", "♫", "✦"]);
-    }
-  };
-
-  const toggleVideoMute = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    const nextMuted = !isVideoMuted;
-    setIsVideoMuted(nextMuted);
-    if (videoRef.current) {
-      videoRef.current.muted = nextMuted;
-      if (!nextMuted) {
-        void videoRef.current.play().catch(() => {});
-      }
-    }
-  };
-
   const handleNodeClick = (nodeIdx: number) => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -1123,7 +1079,7 @@ const HeroCharacters = () => {
         <div className="hero-playground-topbar">
           <span className="hero-playground-badge">
             <i aria-hidden="true" />
-            {isVideoExpanded ? "IRL // VIBE CAM" : isDancing ? "CREW // VIBE CHECK" : "CREW // ROAMING"}
+            {isDancing ? "CREW // VIBE CHECK" : "CREW // ROAMING"}
           </span>
           <div className="hero-playground-actions">
             <button
@@ -1134,15 +1090,6 @@ const HeroCharacters = () => {
             >
               <span>♪ LUNGI / BUMP</span>
             </button>
-            <button
-              type="button"
-              className={`hero-dance-btn hero-irl-btn ${isVideoExpanded ? "is-active" : ""}`}
-              onClick={toggleVideoExpanded}
-              aria-pressed={isVideoExpanded}
-              aria-label={isVideoExpanded ? "Shrink IRL dance video" : "Expand IRL dance video"}
-            >
-              <span>{isVideoExpanded ? "↙ MINIMIZE" : "▶ IRL DANCE"}</span>
-            </button>
           </div>
         </div>
 
@@ -1152,61 +1099,19 @@ const HeroCharacters = () => {
             src={danceVideo}
             autoPlay
             loop
-            muted={isVideoMuted}
+            muted
             playsInline
             preload="auto"
             className="hero-irl-video-source"
             aria-hidden="true"
           />
 
-          <div
-            className={`hero-irl-cutout-wrap ${isVideoExpanded ? "is-expanded" : ""}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              if ((event.target as HTMLElement).closest("button")) return;
-              if (videoRef.current && videoRef.current.paused) {
-                void videoRef.current.play().catch(() => {});
-              }
-              toggleVideoExpanded();
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label={isVideoExpanded ? "Minimize dancing person cutout" : "Expand dancing person cutout"}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                toggleVideoExpanded();
-              }
-            }}
-          >
+          <div className="hero-irl-cutout-wrap" aria-hidden="true">
             <canvas
               ref={canvasRef}
               className="hero-irl-cutout"
               aria-label="Abhinav dancing with transparent background"
             />
-            <div className="hero-irl-cutout-controls">
-              <button
-                type="button"
-                className="hero-irl-icon-btn"
-                onClick={toggleVideoMute}
-                aria-label={isVideoMuted ? "Unmute dance video" : "Mute dance video"}
-                title={isVideoMuted ? "Unmute" : "Mute"}
-              >
-                {isVideoMuted ? <MdVolumeOff aria-hidden="true" /> : <MdVolumeUp aria-hidden="true" />}
-              </button>
-              <button
-                type="button"
-                className="hero-irl-icon-btn"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  toggleVideoExpanded();
-                }}
-                aria-label={isVideoExpanded ? "Minimize dance video" : "Expand dance video"}
-                title={isVideoExpanded ? "Minimize" : "Expand"}
-              >
-                {isVideoExpanded ? <MdCloseFullscreen aria-hidden="true" /> : <MdOpenInFull aria-hidden="true" />}
-              </button>
-            </div>
           </div>
 
           {mineNodes.map((node, nodeIdx) => (

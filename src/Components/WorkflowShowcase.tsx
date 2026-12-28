@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
 import consentTagsImage from "../assets/DND-tags.webp";
+import typingFastGif from "../assets/gifs/typing-fast.gif";
 
 type WorkflowImage = {
   src: string;
@@ -154,10 +155,16 @@ const WorkflowShowcase = () => {
             Open a folder to explore how each workflow connects its steps.
           </p>
         </div>
-        <span className="workflow-showcase-status">
-          <span aria-hidden="true" />
-          {workflows.length} WORKFLOWS
-        </span>
+        <div className="workflow-showcase-meta">
+          <div className="workflow-typing-badge">
+            <img src={typingFastGif} alt="Cat typing fast" />
+            <span>3AM AUTOMATING</span>
+          </div>
+          <span className="workflow-showcase-status">
+            <span aria-hidden="true" />
+            {workflows.length} WORKFLOWS
+          </span>
+        </div>
       </div>
 
       <div className="workflow-showcase-grid">

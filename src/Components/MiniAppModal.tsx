@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { MdAccessTime, MdClose, MdMailOutline, MdOpenInNew, MdRadar } from "react-icons/md";
+import { MdClose, MdMailOutline, MdOpenInNew, MdRadar } from "react-icons/md";
 import { skillMapNodes } from "../data/SkillMap";
 import flowersCatGif from "../assets/gifs/elgatitolover-elgatito-flowers.gif";
+import catCuteGif from "../assets/gifs/cat-cute.gif";
 
 type MiniAppId = "signal" | "contact" | "clock";
 
@@ -72,10 +73,10 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
 
     return (
       <div className="mini-clock-app">
-        <MdAccessTime aria-hidden="true" />
+        <img src={catCuteGif} alt="Cute cat checking the time" className="mini-clock-gif" />
         <strong>{new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now)}</strong>
         <span>{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(now)}</span>
-        <small>Your local browser time</small>
+        <small>Your local browser time · zero missed deadlines</small>
       </div>
     );
   })();

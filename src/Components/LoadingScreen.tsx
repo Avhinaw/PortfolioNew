@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import spiderHeroPop from "../assets/spider-hero-pop.png";
+import catFlowersGif from "../assets/gifs/cat-flowers-cat-flower.gif";
 
 type LoadingScreenProps = {
   onComplete: () => void;
@@ -15,10 +15,10 @@ const LoadingScreen = ({ onComplete }: LoadingScreenProps) => {
     <div className="loading-screen" role="status" aria-live="polite">
       <div className="loading-screen-orbit" aria-hidden="true" />
       <img
-        src={spiderHeroPop}
+        src={catFlowersGif}
         alt=""
         aria-hidden="true"
-        className="loading-screen-spider"
+        className="loading-screen-cat"
         onLoad={onComplete}
       />
       <div className="loading-screen-copy">

@@ -1,5 +1,8 @@
 import { skillMapLinks, skillMapNodes, type SkillNode } from "../data/SkillMap";
 import loveCatGif from "../assets/gifs/elgatitolover-elgatitoloves.gif";
+import glaringCatGif from "../assets/gifs/glaring-cat.gif";
+import catThumbsUpGif from "../assets/gifs/cat-thumbs-up.gif";
+import happySpinCatGif from "../assets/gifs/хаппи-happy-cat.gif";
 
 type SpideyTrackerProps = {
   activeSkillId: string;
@@ -20,6 +23,13 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
   const nextSkill = skillMapNodes.find((node) => !trackedSkillIds.includes(node.id)) ?? skillMapNodes[0];
   const progress = Math.round((trackedSkillIds.length / skillMapNodes.length) * 100);
 
+  const moodCat =
+    progress >= 100
+      ? { src: happySpinCatGif, alt: "Happy spinning cat celebrating 100% skills tracked", label: "100% CERTIFIED!" }
+      : progress >= 50
+        ? { src: catThumbsUpGif, alt: "Cat giving thumbs up", label: "RESPECTABLE" }
+        : { src: glaringCatGif, alt: "Cat glaring suspiciously", label: "ONLY THIS MUCH? SUS" };
+
   return (
     <section className="spidey-tracker spidey-tracker--pixel" aria-labelledby="spidey-tracker-title">
       <div className="spidey-tracker-heading">
@@ -27,6 +37,10 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
           <h2 id="spidey-tracker-title">Skill Tracker</h2>
         </div>
         <div className="spidey-tracker-meta">
+          <div className="spidey-mood-badge">
+            <img src={moodCat.src} alt={moodCat.alt} className="spidey-mood-gif" />
+            <span>{moodCat.label}</span>
+          </div>
           <img
             src={loveCatGif}
             alt="Cat cheering for tracked skills"

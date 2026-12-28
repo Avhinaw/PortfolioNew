@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MdAutoAwesome, MdClose, MdRefresh, MdSend } from "react-icons/md";
+import typingFastGif from "../assets/gifs/typing-fast.gif";
 import {
   sendHireBotMessage,
   type HireBotHistoryMessage,
@@ -117,7 +118,15 @@ const AiAssistantModal = ({ isOpen, onClose }: AiAssistantModalProps) => {
               <p>{message.content}</p>
             </div>
           ))}
-          {isPending && <div className="ai-message assistant ai-pending" role="status"><span>HB</span><p>Thinking…</p></div>}
+          {isPending && (
+            <div className="ai-message assistant ai-pending" role="status">
+              <span>HB</span>
+              <div className="ai-pending-row">
+                <img src={typingFastGif} alt="Cat typing furiously" className="ai-pending-gif" />
+                <p>Furiously reading Abhinav&apos;s resume…</p>
+              </div>
+            </div>
+          )}
           {errorMessage && (
             <div className="ai-error" role="alert">
               <span>{errorMessage}</span>

@@ -22,7 +22,11 @@ import MiniAppModal, { type MiniAppId } from "./Components/MiniAppModal";
 import AiAssistantModal from "./Components/AiAssistantModal";
 import sampleMusic from "./assets/never-gonna-meow-you-up.mp3";
 import happyCatGif from "./assets/gifs/happy-cat.gif";
+import beatboxingCatGif from "./assets/gifs/beatboxing-cat-cat.gif";
+import happySpinCatGif from "./assets/gifs/хаппи-happy-cat.gif";
 import loveCatGif from "./assets/gifs/elgatitolover-elgatitoloves.gif";
+import whiskersCatGif from "./assets/gifs/whiskers-mr-whiskers.gif";
+import CatCouncil from "./Components/CatCouncil";
 import {
   defaultThemeStyle,
   getRandomThemeStyle,
@@ -378,8 +382,8 @@ const PortfolioApp = () => {
         </button>
         {isMusicPlaying && (
           <div className="music-cat-sticker" aria-hidden="true">
-            <img src={happyCatGif} alt="" />
-            <span>MEOWING</span>
+            <img src={beatboxingCatGif} alt="" />
+            <span>SPITTING BARS</span>
           </div>
         )}
         <button
@@ -402,7 +406,10 @@ const PortfolioApp = () => {
           >
             <div className="app-wheel" role="menu" aria-label="Portfolio mini-app wheel">
               <div className="app-wheel-ring" aria-hidden="true" />
-              <div className="app-wheel-center" aria-hidden="true"><strong>APPS</strong></div>
+              <div className="app-wheel-center" aria-hidden="true">
+                <img src={happySpinCatGif} alt="" className="app-wheel-cat" />
+                <strong>APPS</strong>
+              </div>
               {wheelOptions.map((option) => (
                 <button
                   key={option.id}
@@ -444,6 +451,7 @@ const PortfolioApp = () => {
           themeStyle={themeStyle}
           isThemeAnimating={isThemeAnimating}
           onThemeStyleChange={randomizeThemeStyle}
+          onOpenAi={() => setIsAiOpen(true)}
         />
         <VideoCallWidget />
         <section aria-labelledby="projects-section-title" className="projects-section reveal-section mt-6">
@@ -515,6 +523,41 @@ const PortfolioApp = () => {
           />
         </div>
 
+        <CatCouncil />
+
+        <section id="hire-me" className="hire-me-banner reveal-section" aria-labelledby="hire-me-title">
+          <div className="hire-me-media">
+            <span className="hire-me-speech">hire me.</span>
+            <img
+              src={whiskersCatGif}
+              alt="Me waiting for you to hire me"
+              className="hire-me-gif"
+            />
+          </div>
+          <div className="hire-me-copy">
+            <p className="hire-me-kicker">05 // OPEN FOR WORK · FRONTEND · FULL-STACK · PIPELINES · AI</p>
+            <h2 id="hire-me-title">Hire me.</h2>
+            <p>
+              Looking for someone who ships tactile interfaces, clean React/TypeScript, Web3 builds, and n8n + AI automations fast? Let&apos;s talk.
+            </p>
+          </div>
+          <div className="hire-me-actions">
+            <a
+              href="mailto:avhinaaw@gmail.com?subject=Hiring%20Enquiry%20-%20Abhinav%20Tiwari"
+              className="hire-me-primary shery-magnet"
+            >
+              Hire Me ↗
+            </a>
+            <button
+              type="button"
+              onClick={() => setIsAiOpen(true)}
+              className="hire-me-secondary"
+            >
+              Ask HireBot
+            </button>
+          </div>
+        </section>
+
         <footer className="portfolio-footer reveal-section" aria-label="Portfolio sign-off">
           <div className="portfolio-footer-left">
             <img
@@ -524,7 +567,7 @@ const PortfolioApp = () => {
             />
             <div>
               <p className="portfolio-footer-kicker">THANKS FOR SCROLLING</p>
-              <strong>Abhinav Tiwari — Coding interfaces &amp; pipelines.</strong>
+              <strong>Abhinav Tiwari — Coding interfaces, pipelines &amp; AI.</strong>
             </div>
           </div>
           <a

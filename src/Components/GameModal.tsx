@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { MdClose } from "react-icons/md";
 import TrainspottingGame from "./TrainspottingGame";
+import crunchyCatGif from "../assets/gifs/crunchy-cat.gif";
 
 type GameModalProps = {
   isOpen: boolean;
@@ -33,6 +34,10 @@ const GameModal = ({ isOpen, onClose }: GameModalProps) => {
     >
       <section className="game-modal trainspotting-modal" role="dialog" aria-modal="true" aria-labelledby="game-modal-title">
         <div className="game-modal-heading float-right">
+          <span className="game-crunch-badge">
+            <img src={crunchyCatGif} alt="Crunchy cat gaming" />
+            <span>CRUNCH TIME</span>
+          </span>
           <button type="button" className="game-modal-close" onClick={onClose} aria-label="Close game">
             <MdClose aria-hidden="true" />
           </button>
