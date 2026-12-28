@@ -70,7 +70,7 @@ export class VideoCallApiError extends Error {
   }
 }
 
-const apiUrl = "https://portfolio-be-dt3t.onrender.com/api/v1/";
+const apiUrl = "https://portfolio-be-dt3t.onrender.com/api";
 
 export function getSocketUrl(): string | undefined {
   const explicit = (import.meta.env.VITE_SOCKET_URL as string | undefined)?.trim().replace(/\/$/, "");
