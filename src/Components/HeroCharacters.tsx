@@ -486,7 +486,11 @@ const HeroCharacters = () => {
     const onLoadedData = () => renderCutoutFrame(true);
     video.addEventListener("loadeddata", onLoadedData);
 
+    let isInViewport = true;
+
     const loop = (now: number) => {
+      rafId = 0;
+      if (!isInViewport) return;
       if (now - lastDrawAt >= 32) {
         lastDrawAt = now;
         renderCutoutFrame();
@@ -494,9 +498,37 @@ const HeroCharacters = () => {
       rafId = window.requestAnimationFrame(loop);
     };
 
-    rafId = window.requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (!rafId && isInViewport) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isInViewport = entry.isIntersecting;
+              if (isInViewport) {
+                void video.play().catch(() => {});
+                startLoop();
+              } else {
+                video.pause();
+                if (rafId) {
+                  window.cancelAnimationFrame(rafId);
+                  rafId = 0;
+                }
+              }
+            },
+            { rootMargin: "140px 0px" },
+          )
+        : null;
+
+    observer?.observe(canvas);
+    startLoop();
     return () => {
-      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       video.removeEventListener("loadeddata", onLoadedData);
     };
   }, []);
@@ -631,6 +663,7 @@ const HeroCharacters = () => {
     let rect = stage.getBoundingClientRect();
     let lastTime = performance.now();
     let rafId = 0;
+    let isStageVisible = true;
 
     const initW = Math.max(240, rect.width);
     const initH = Math.max(200, rect.height);
@@ -646,13 +679,21 @@ const HeroCharacters = () => {
     const onResize = () => {
       rect = stage.getBoundingClientRect();
     };
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(stage);
     window.addEventListener("resize", onResize, { passive: true });
 
     const tick = (now: number) => {
+      rafId = 0;
+      if (!isStageVisible && !excursionRef.current) return;
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      rect = stage.getBoundingClientRect();
+      if (excursionRef.current) {
+        rect = stage.getBoundingClientRect();
+      }
       const w = Math.max(240, rect.width);
       const h = Math.max(200, rect.height);
       const padX = 40;
@@ -975,15 +1016,50 @@ const HeroCharacters = () => {
       }
 
       setIsDancing((prev) => (prev !== anyDancing ? anyDancing : prev));
-      rafId = window.requestAnimationFrame(tick);
+      if (isStageVisible || excursionRef.current) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
+    const ensureTickRunning = () => {
+      if (!rafId && (isStageVisible || excursionRef.current)) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const stageObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isStageVisible = entry.isIntersecting;
+              if (isStageVisible) {
+                ensureTickRunning();
+              } else if (!excursionRef.current && rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { rootMargin: "140px 0px" },
+          )
+        : null;
+    stageObserver?.observe(stage);
+
+    const handleGlobalClickWithWake = (event: MouseEvent) => {
+      handleGlobalClick(event);
+      if (excursionRef.current) ensureTickRunning();
+    };
+    document.removeEventListener("click", handleGlobalClick);
+    document.addEventListener("click", handleGlobalClickWithWake, { passive: true });
+
     const bubbleTimers = bubbleTimersRef.current;
-    rafId = window.requestAnimationFrame(tick);
+    ensureTickRunning();
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      stageObserver?.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", onResize);
-      document.removeEventListener("click", handleGlobalClick);
+      document.removeEventListener("click", handleGlobalClickWithWake);
       bubbleTimers.forEach((t) => t && window.clearTimeout(t));
       if (excursionBubbleTimerRef.current) window.clearTimeout(excursionBubbleTimerRef.current);
     };

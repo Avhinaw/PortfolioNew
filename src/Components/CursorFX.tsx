@@ -21,8 +21,7 @@ const CursorFX = () => {
       if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        pointer.style.left = `${event.clientX}px`;
-        pointer.style.top = `${event.clientY}px`;
+        pointer.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
         layer.classList.remove("is-hidden");
         layer.classList.add("is-visible");
       });

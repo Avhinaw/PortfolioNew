@@ -103,30 +103,37 @@ const Intro = ({
     return next;
   };
 
-  useEffect(() => {
-    let rafId = 0;
+  const followerRafRef = useRef(0);
 
+  const stopFollowerLoop = () => {
+    if (followerRafRef.current) {
+      window.cancelAnimationFrame(followerRafRef.current);
+      followerRafRef.current = 0;
+    }
+  };
+
+  const startFollowerLoop = () => {
+    if (followerRafRef.current) return;
     const tick = () => {
+      followerRafRef.current = 0;
       const el = followerRef.current;
-      if (el && isHoveringRef.current) {
-        const cur = currentPosRef.current;
-        const tgt = targetPosRef.current;
-        const prevX = cur.x;
-        cur.x += (tgt.x - cur.x) * 0.16;
-        cur.y += (tgt.y - cur.y) * 0.16;
+      if (!el || !isHoveringRef.current) return;
 
-        const vx = cur.x - prevX;
-        const tilt = Math.max(-10, Math.min(10, vx * 0.45));
-        el.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-42%, -78%) rotate(${tilt}deg)`;
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
+      const cur = currentPosRef.current;
+      const tgt = targetPosRef.current;
+      const prevX = cur.x;
+      cur.x += (tgt.x - cur.x) * 0.16;
+      cur.y += (tgt.y - cur.y) * 0.16;
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(rafId);
+      const vx = cur.x - prevX;
+      const tilt = Math.max(-10, Math.min(10, vx * 0.45));
+      el.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-42%, -78%) rotate(${tilt}deg)`;
+      followerRafRef.current = window.requestAnimationFrame(tick);
     };
-  }, []);
+    followerRafRef.current = window.requestAnimationFrame(tick);
+  };
+
+  useEffect(() => stopFollowerLoop, []);
 
   const canShowHoverMedia = () =>
     window.matchMedia("(pointer: fine)").matches &&
@@ -168,6 +175,7 @@ const Intro = ({
     isHoveringRef.current = true;
     setIsHoveringText(true);
     spawnNextGif(x, y, false);
+    startFollowerLoop();
 
     if (followerRef.current) {
       followerRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-42%, -78%) rotate(0deg)`;
@@ -191,6 +199,7 @@ const Intro = ({
 
   const handleHeadlinePointerLeave = () => {
     isHoveringRef.current = false;
+    stopFollowerLoop();
     setIsHoveringText(false);
   };
 
@@ -401,7 +410,7 @@ const Intro = ({
         </div>
       </div>
 
-      <div className="hero-marquee" aria-hidden="true">
+      <div className="hero-marquee" aria-hidden="true" data-scroll data-scroll-speed="0.04">
         <div className="hero-marquee-track">
           {[0, 1].map((dup) => (
             <div className="hero-marquee-group" key={dup}>

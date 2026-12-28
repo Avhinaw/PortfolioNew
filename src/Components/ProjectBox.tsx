@@ -25,7 +25,7 @@ const ProjectBox = ({
 
   return (
     <article
-      className="project-box relative w-[min(82vw,420px)] shrink-0 snap-start sm:w-[min(68vw,420px)] lg:w-[25vw]"
+      className="project-box relative w-full"
       style={{ "--card-index": index } as React.CSSProperties}
     >
       <a
@@ -39,7 +39,8 @@ const ProjectBox = ({
           <img
             src={img}
             alt={`${title} project preview`}
-            className="h-[38vh] min-h-[260px] max-h-[520px] w-full object-cover brightness-[45%] transition duration-500 group-hover:scale-105 group-hover:brightness-[78%] group-focus-visible:brightness-[78%]"
+            decoding="async"
+            className="project-box-img w-full object-cover brightness-[45%] transition duration-500 group-hover:scale-105 group-hover:brightness-[78%] group-focus-visible:brightness-[78%]"
           />
           <span className="project-box-index" aria-hidden="true">
             {formattedIndex} / {formattedTotal}

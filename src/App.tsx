@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MdMusicNote,
   MdMusicOff,
@@ -9,8 +9,6 @@ import {
   MdAccessTime,
   MdAutoAwesome,
   MdClose,
-  MdOutlineArrowBackIos,
-  MdOutlineArrowForwardIos,
   MdApps,
 } from "react-icons/md";
 import Intro from "./Components/Intro";
@@ -21,7 +19,6 @@ import GameModal from "./Components/GameModal";
 import MiniAppModal, { type MiniAppId } from "./Components/MiniAppModal";
 import AiAssistantModal from "./Components/AiAssistantModal";
 import sampleMusic from "./assets/never-gonna-meow-you-up.mp3";
-import happyCatGif from "./assets/gifs/happy-cat.gif";
 import beatboxingCatGif from "./assets/gifs/beatboxing-cat-cat.gif";
 import happySpinCatGif from "./assets/gifs/хаппи-happy-cat.gif";
 import loveCatGif from "./assets/gifs/elgatitolover-elgatitoloves.gif";
@@ -34,8 +31,7 @@ import {
   type ThemeStyleId,
 } from "./data/ThemeStyle";
 import type { FeatureSuggestionId } from "./data/FeatureSuggestion";
-import ProjectBox from "./Components/ProjectBox";
-import Project from "./data/Project";
+import ProjectsShowcase from "./Components/ProjectsShowcase";
 import SpideyTracker from "./Components/SpideyTracker";
 import { skillMapNodes } from "./data/SkillMap";
 import spiderWheelAvatar from "./assets/spider-wheel-avatar.png";
@@ -45,12 +41,19 @@ import AdminMeetPage from "./Components/AdminMeetPage";
 import SheryFX from "./Components/SheryFX";
 import PatternHoverGlow from "./Components/PatternHoverGlow";
 import { getAvailability } from "./services/videoCallApi";
+import {
+  getSmoothScrollY,
+  isSmoothScrollActive,
+  resizeLocomotiveScroll,
+  setSmoothScrollPaused,
+  subscribeSmoothScroll,
+  initLocomotiveScroll,
+} from "./services/smoothScroll";
 import WorkflowShowcase from "./Components/WorkflowShowcase";
 
 const availabilityToastKey = "portfolio-availability-toast-shown";
 
 const PortfolioApp = () => {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const loadingStartedAtRef = useRef(performance.now());
@@ -88,51 +91,6 @@ const PortfolioApp = () => {
   const themeAnimationTimeoutRef = useRef<number | undefined>(undefined);
   const themeToastTimeoutRef = useRef<number | undefined>(undefined);
   const scrollProgressRef = useRef<HTMLDivElement>(null);
-  const [disableLeft, setDisableLeft] = useState(true);
-  const [disableRight, setDisableRight] = useState(false);
-
-  const checkButtons = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const maxScrollLeft = container.scrollWidth - container.clientWidth;
-    setDisableLeft(container.scrollLeft <= 1);
-    setDisableRight(container.scrollLeft >= maxScrollLeft - 1);
-  }, []);
-
-  const getProjectScrollAmount = () => {
-    const container = scrollContainerRef.current;
-    const projectBox = container?.querySelector<HTMLElement>(".project-box");
-    if (!container || !projectBox) return container?.clientWidth ?? 0;
-
-    const gap = Number.parseFloat(getComputedStyle(projectBox.parentElement as Element).gap) || 0;
-    return projectBox.getBoundingClientRect().width + gap;
-  };
-
-  const scrollProjects = (direction: "left" | "right") => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const amount = getProjectScrollAmount();
-    container.scrollBy({
-      left: direction === "right" ? amount : -amount,
-      behavior: "smooth",
-    });
-  };
-
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    checkButtons();
-    container.addEventListener("scroll", checkButtons, { passive: true });
-    window.addEventListener("resize", checkButtons);
-
-    return () => {
-      container.removeEventListener("scroll", checkButtons);
-      window.removeEventListener("resize", checkButtons);
-    };
-  }, [checkButtons]);
 
   useEffect(() => {
     window.localStorage.setItem("portfolio-theme-style", themeStyle);
@@ -199,29 +157,84 @@ const PortfolioApp = () => {
   }, []);
 
   useEffect(() => {
+    const isModalOpen =
+      isLoading ||
+      isTodoOpen ||
+      isGameOpen ||
+      Boolean(activeMiniApp) ||
+      isAiOpen ||
+      isLiveChatOpen ||
+      isAppWheelOpen ||
+      Boolean(activeFeature);
+
+    const syncPaused = () => {
+      const workflowDialogOpen = document.body.classList.contains("workflow-dialog-open");
+      setSmoothScrollPaused(isModalOpen || workflowDialogOpen);
+    };
+
+    syncPaused();
+    const observer = new MutationObserver(syncPaused);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      observer.disconnect();
+      setSmoothScrollPaused(false);
+    };
+  }, [
+    isLoading,
+    isTodoOpen,
+    isGameOpen,
+    activeMiniApp,
+    isAiOpen,
+    isLiveChatOpen,
+    isAppWheelOpen,
+    activeFeature,
+  ]);
+
+  useEffect(() => {
     const progressEl = scrollProgressRef.current;
     if (!progressEl) return;
 
     let rafId = 0;
-    const updateProgress = () => {
-      rafId = 0;
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    let docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const applyProgress = (scrollTop: number) => {
       const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-      progressEl.style.transform = `scaleX(${ratio})`;
+      progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    const measureDocHeight = () => {
+      docHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      applyProgress(getSmoothScrollY());
     };
 
-    updateProgress();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    const onNativeScroll = () => {
+      if (isSmoothScrollActive()) return;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          applyProgress(window.scrollY);
+        });
+      }
+    };
+
+    measureDocHeight();
+    const unsubscribeSmooth = subscribeSmoothScroll((lenis) => {
+      applyProgress(lenis.scroll);
+    });
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(measureDocHeight)
+        : null;
+    resizeObserver?.observe(document.documentElement);
+
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+    window.addEventListener("resize", measureDocHeight, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      unsubscribeSmooth();
+      resizeObserver?.disconnect();
+      window.removeEventListener("scroll", onNativeScroll);
+      window.removeEventListener("resize", measureDocHeight);
     };
   }, []);
 
@@ -363,7 +376,7 @@ const PortfolioApp = () => {
       <main
         data-style={themeStyle}
         data-feature-mode={isFocusMode ? "focus" : activeFeature === "spotlight" ? "spotlight" : undefined}
-        className={`portfolio-shell min-h-screen overflow-x-hidden px-4 py-16 sm:px-8 sm:py-20 lg:px-36 lg:py-16 ${isThemeAnimating ? "is-theme-switching" : ""} ${!isLoading ? "is-ready" : ""}`}
+        className={`portfolio-shell min-h-screen overflow-x-clip px-4 py-16 sm:px-8 sm:py-20 lg:px-36 lg:py-16 ${isThemeAnimating ? "is-theme-switching" : ""} ${!isLoading ? "is-ready" : ""}`}
       >
         <PatternHoverGlow themeStyle={themeStyle} />
         <div className="scroll-progress-track" aria-hidden="true">
@@ -459,62 +472,7 @@ const PortfolioApp = () => {
           onOpenAi={() => setIsAiOpen(true)}
         />
         <VideoCallWidget />
-        <section aria-labelledby="projects-section-title" className="projects-section reveal-section mt-6">
-          <div className="projects-section-head">
-            <div>
-              <p className="projects-section-kicker">01 // SELECTED DROPS</p>
-              <div className="projects-title-row">
-                <h2 id="projects-section-title">Builds &amp; experiments</h2>
-                <img
-                  src={happyCatGif}
-                  alt="Happy jumping cat cheering on projects"
-                  className="projects-happy-cat"
-                />
-              </div>
-            </div>
-            <div className="projects-section-controls" aria-label="Project carousel controls">
-              <span className="projects-count-pill">{String(Project.length).padStart(2, "0")} DROPS</span>
-              <button
-                type="button"
-                aria-label="Previous projects"
-                disabled={disableLeft}
-                onClick={() => scrollProjects("left")}
-                className="projects-nav-btn"
-              >
-                <MdOutlineArrowBackIos aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next projects"
-                disabled={disableRight}
-                onClick={() => scrollProjects("right")}
-                className="projects-nav-btn"
-              >
-                <MdOutlineArrowForwardIos aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={scrollContainerRef}
-            className="no-scrollbar flex w-full snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth py-2"
-          >
-            <div className="flex w-max gap-5 px-1">
-              {Project.map((project, index) => (
-                <ProjectBox
-                  key={project.title}
-                  index={index}
-                  total={Project.length}
-                  title={project.title}
-                  desc={project.description}
-                  img={project.image}
-                  github={project.github}
-                  site={project.site}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
+        <ProjectsShowcase />
 
         <div className="reveal-section">
           <WorkflowShowcase />
@@ -531,7 +489,7 @@ const PortfolioApp = () => {
         <CatCouncil />
 
         <section id="hire-me" className="hire-me-banner reveal-section" aria-labelledby="hire-me-title">
-          <div className="hire-me-media">
+          <div className="hire-me-media" data-scroll data-scroll-speed="0.05">
             <span className="hire-me-speech">hire me.</span>
             <img
               src={whiskersCatGif}
@@ -569,6 +527,8 @@ const PortfolioApp = () => {
               src={loveCatGif}
               alt="Cute cat sending hearts"
               className="portfolio-footer-gif"
+              data-scroll
+              data-scroll-speed="-0.04"
             />
             <div>
               <p className="portfolio-footer-kicker">THANKS FOR SCROLLING</p>
@@ -612,6 +572,36 @@ const PortfolioApp = () => {
   );
 };
 
-const App = () => window.location.pathname === "/admin-meet" ? <AdminMeetPage /> : <PortfolioApp />;
+const App = () => {
+  const isAdminRoute = window.location.pathname === "/admin-meet";
+
+  useEffect(() => {
+    const destroyLocomotive = initLocomotiveScroll();
+    let rafId = 0;
+
+    const scheduleResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        resizeLocomotiveScroll();
+      });
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(scheduleResize)
+        : null;
+    resizeObserver?.observe(document.body);
+    void document.fonts?.ready.then(scheduleResize);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      destroyLocomotive();
+    };
+  }, [isAdminRoute]);
+
+  return isAdminRoute ? <AdminMeetPage /> : <PortfolioApp />;
+};
 
 export default App;

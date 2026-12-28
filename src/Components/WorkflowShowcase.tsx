@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MdArrowForward, MdClose, MdSearch } from "react-icons/md";
+import { smoothScrollTo } from "../services/smoothScroll";
 import clinikoSyncImage from "../assets/Cliniko-GetUpdatePatients-n8n.webp";
 import consentTagsImage from "../assets/DND-tags.webp";
 import typingFastGif from "../assets/gifs/typing-fast.gif";
@@ -144,7 +145,7 @@ const WorkflowShowcase = () => {
   };
 
   const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+    smoothScrollTo(`#${sectionId}`, { duration: 1.05 });
   };
 
   const portalTarget =
