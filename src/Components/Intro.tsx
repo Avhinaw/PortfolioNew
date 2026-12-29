@@ -248,8 +248,6 @@ const Intro = ({
             onPointerLeave={handleHeadlinePointerLeave}
           >
             <p className="intro-eyebrow">
-              <span>00 // PORTFOLIO</span>
-              <span aria-hidden="true">·</span>
               <span>BLR, IN</span>
               <span aria-hidden="true">·</span>
               <span>SHIPPING DAILY</span>

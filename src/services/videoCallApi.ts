@@ -47,6 +47,17 @@ export interface ApiErrorShape {
   details?: unknown;
 }
 
+export type HireBotMode = "fun" | "serious";
+
+export interface HireBotHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface HireBotChatResponse {
+  reply: string;
+}
+
 export class VideoCallApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -59,10 +70,19 @@ export class VideoCallApiError extends Error {
   }
 }
 
-const apiUrl = "https://portfolio-be-dt3t.onrender.com/api";
+const DEFAULT_API_URL = "https://portfolio-be-dt3t.onrender.com/api";
+const DEFAULT_SOCKET_URL = "https://portfolio-be-dt3t.onrender.com";
+
+const apiUrl =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, "") ||
+  DEFAULT_API_URL;
 
 export function getSocketUrl(): string {
-  return "https://portfolio-be-dt3t.onrender.com";
+  const explicit = (import.meta.env.VITE_SOCKET_URL as string | undefined)?.trim().replace(/\/+$/, "");
+  if (explicit) return explicit;
+  const configuredApi = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, "");
+  if (configuredApi) return configuredApi.replace(/\/api$/, "");
+  return DEFAULT_SOCKET_URL;
 }
 
 export function getIceServersWithFallback(iceServers: IceServer[]): IceServer[] {
@@ -94,6 +114,16 @@ const request = apiRequest;
 const hostRequest = hostApiRequest;
 
 export const getAvailability = () => request<Availability>("/availability");
+
+export const sendHireBotMessage = (
+  message: string,
+  mode: HireBotMode,
+  history: HireBotHistoryMessage[] = [],
+) =>
+  request<HireBotChatResponse>("/hire-bot/chat", {
+    method: "POST",
+    body: JSON.stringify({ message, mode, history: history.slice(-10) }),
+  });
 
 export const createMeeting = (visitorName: string, visitorMessage?: string) =>
   request<Meeting>("/meetings", {

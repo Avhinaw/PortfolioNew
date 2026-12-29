@@ -243,10 +243,12 @@ const VideoCallWidget = () => {
       if (event.key === "Escape") setIsOpen(false);
     };
     document.addEventListener("keydown", handleKeyDown);
+    document.body.classList.add("video-call-modal-open");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.classList.remove("video-call-modal-open");
       document.body.style.overflow = previousOverflow;
     };
   }, [isOpen, refreshAvailability]);

@@ -1,5 +1,5 @@
 /**
- * Recorded station audio you supplied (in /public/audio).
+ * Recorded station audio you supplied (in /public/trainspotting/audio).
  *  - chimeA / chimeB: short tonal chimes played before announcements (A for routine, B for important ones).
  *  - trainTime: a ~17s recorded announcement, played when the train arrives.
  *
@@ -9,9 +9,9 @@
  *   'both' -> played in either mode (use this if the recording is bilingual)
  */
 export const CLIPS = {
-  chimeA: '/audio/indian_railway.mp3',
-  chimeB: '/audio/indian_railways1.mp3',
-  trainTime: '/audio/train_time.mp3',
+  chimeA: '/trainspotting/audio/indian_railway.mp3',
+  chimeB: '/trainspotting/audio/indian_railways1.mp3',
+  trainTime: '/trainspotting/audio/train_time.mp3',
 } as const;
 export type ClipName = keyof typeof CLIPS;
 export const TRAIN_TIME_LANG: 'hi' | 'en' | 'both' = 'both';

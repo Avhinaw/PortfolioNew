@@ -28,6 +28,7 @@ import {
   updateHostAvailability,
   updateHostAvailabilitySchedule,
   type AvailabilitySchedule,
+  type HostAvailability,
   type HostMeeting,
   type IceServer,
   VideoCallApiError,
@@ -91,7 +92,7 @@ const AdminMeetPage = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const [hostAvailable, setHostAvailable] = useState(true);
-  const [hostAvailability, setHostAvailability] = useState<import("../services/videoCallApi").HostAvailability | null>(null);
+  const [hostAvailability, setHostAvailability] = useState<HostAvailability | null>(null);
   const [availabilitySchedule, setAvailabilitySchedule] = useState<AvailabilitySchedule>(DEFAULT_SCHEDULE);
   const [availabilityBusy, setAvailabilityBusy] = useState(false);
   const [scheduleBusy, setScheduleBusy] = useState(false);

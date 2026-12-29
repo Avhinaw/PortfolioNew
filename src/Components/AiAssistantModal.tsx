@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MdAutoAwesome, MdClose, MdRefresh, MdSend } from "react-icons/md";
 import typingFastGif from "../assets/gifs/typing-fast.gif";
+import { useBlackholePresence } from "../hooks/useBlackholePresence";
 import {
   sendHireBotMessage,
   type HireBotHistoryMessage,
   type HireBotMode,
-} from "../videoCallApi";
+} from "../services/videoCallApi";
 
 type AiAssistantModalProps = {
   isOpen: boolean;
@@ -84,15 +85,17 @@ const AiAssistantModal = ({ isOpen, onClose }: AiAssistantModalProps) => {
     void sendMessage(draft);
   };
 
-  if (!isOpen) return null;
+  const { shouldRender, isClosing } = useBlackholePresence(isOpen);
+
+  if (!shouldRender) return null;
 
   return (
     <div
-      className="ai-modal-backdrop"
+      className={`ai-modal-backdrop blackhole-backdrop ${isClosing ? "is-closing" : ""}`}
       role="presentation"
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onMouseDown={(event) => { if (event.target === event.currentTarget && !isClosing) onClose(); }}
     >
-      <section className="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+      <section className="ai-modal blackhole-content" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
         <div className="ai-modal-heading">
           <div className="ai-avatar"><MdAutoAwesome aria-hidden="true" /></div>
           <div>

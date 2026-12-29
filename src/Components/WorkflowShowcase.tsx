@@ -355,8 +355,10 @@ const WorkflowShowcase = () => {
     };
   }, [applyScrollPosition, measureMetrics]);
 
+  const isWorkflowOpen = selectedWorkflow !== null;
+
   useEffect(() => {
-    if (!selectedWorkflow) return;
+    if (!isWorkflowOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -376,7 +378,7 @@ const WorkflowShowcase = () => {
       document.body.classList.remove("workflow-dialog-open");
       triggerRef.current?.focus();
     };
-  }, [selectedWorkflow]);
+  }, [isWorkflowOpen]);
 
   useEffect(() => {
     return () => {

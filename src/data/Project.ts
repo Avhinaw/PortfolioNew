@@ -1,8 +1,6 @@
 import abhiWalMock from '../assets/abhiWalMock.png';
 import obysMock from '../assets/obysMock.png';
 import premierMock from '../assets/premierMock.png';
-import AiTourMockup from '../assets/AiTourMockup.png';
-import shadientMock from '../assets/shadientMockup.png';
 import zentryMock from '../assets/ZentryMockup.png';
 import helloAndroidMockup from '../assets/helloAndroidMockup.png';
 import ghostProtocolMockup from '../assets/Ghost Protocol Cyber-Tech Mockup.webp';
@@ -17,7 +15,7 @@ const Project = [
         site: 'https://dhoop.avhinaaw.workers.dev/'
     },
     {
-        title: 'Ghost Protocolo',
+        title: 'Ghost Protocol',
         description: 'Blockchain based dead man switch',
         image: ghostProtocolMockup,
         github: 'https://github.com/Avhinaw/Ghost-Protocol',
@@ -25,31 +23,17 @@ const Project = [
     },
     {
         title: 'AvhiSafe Web3 Wallet',
-        description: 'Web3 AI Enabled Dyamic Wallet',
+        description: 'Web3 AI Enabled Dynamic Wallet',
         image: abhiWalMock,
         github: 'https://github.com/Avhinaw/AvhiSafe',
         site: 'https://avhisafe.netlify.app/'
     },
     {
         title: 'Obys Agency Clone',
-        description: 'A Showase of Smooth',
+        description: 'A Showcase of Smooth',
         image: obysMock,
         github: 'https://github.com/Avhinaw/Obys-Agency-clone',
         site: 'https://obysclone.netlify.app/'
-    },
-    {
-        title: 'AI Tour Planner',
-        description: 'Plan Hassel Free Trip',
-        image: AiTourMockup,
-        github: 'https://github.com/Avhinaw/ai-tour-planner',
-        site: 'https://ai-tour.netlify.app/'
-    },
-    {
-        title: 'Hello Android',
-        description: 'You ask, We answer',
-        image: helloAndroidMockup,
-        github: 'https://github.com/Avhinaw/Hello_android',
-        site: 'https://helloandroid.netlify.app/'
     },
     {
         title: 'Zentry WebApp',
@@ -60,17 +44,17 @@ const Project = [
     },
     {
         title: 'Premier',
-        description: 'Mordern DesignedPhotograpy Website',
+        description: 'Modern Designed Photography Website',
         image: premierMock,
         github: 'https://github.com/Avhinaw/Mordernism',
         site: 'https://mmodel.netlify.app/'
     },
     {
-        title: 'Shadient',
-        description: 'Animation Showcase',
-        image: shadientMock,
-        github: 'https://github.com/Avhinaw/HeadFieldAssign',
-        site: 'https://headassign.netlify.app/'
+        title: 'Hello Android',
+        description: 'You ask, We answer',
+        image: helloAndroidMockup,
+        github: 'https://github.com/Avhinaw/Hello_android',
+        site: 'https://helloandroid.netlify.app/'
     }
 ];
 

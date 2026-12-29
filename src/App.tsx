@@ -166,7 +166,8 @@ const PortfolioApp = () => {
 
     const syncPaused = () => {
       const workflowDialogOpen = document.body.classList.contains("workflow-dialog-open");
-      setSmoothScrollPaused(isModalOpen || workflowDialogOpen);
+      const videoCallOpen = document.body.classList.contains("video-call-modal-open");
+      setSmoothScrollPaused(isModalOpen || workflowDialogOpen || videoCallOpen);
     };
 
     syncPaused();
@@ -478,7 +479,6 @@ const PortfolioApp = () => {
             />
           </div>
           <div className="hire-me-copy">
-            <p className="hire-me-kicker">05 // OPEN FOR WORK · FRONTEND · FULL-STACK · PIPELINES · AI</p>
             <h2 id="hire-me-title">Hire me.</h2>
             <p>
               Looking for someone who ships tactile interfaces, clean React/TypeScript, Web3 builds, and n8n + AI automations fast? Let&apos;s talk.

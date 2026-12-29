@@ -123,7 +123,6 @@ const CatCouncil = () => {
     <section className="cat-council reveal-section" aria-labelledby="cat-council-title">
       <div className="cat-council-heading">
         <div>
-          <p className="cat-council-kicker">04 // CAT COUNCIL AUDIT</p>
           <h2 id="cat-council-title">They reviewed the site</h2>
           <p className="cat-council-sub">Click any cat to boop them (or pet the entire engineering team).</p>
         </div>

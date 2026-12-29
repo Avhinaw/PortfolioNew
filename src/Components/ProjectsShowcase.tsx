@@ -251,7 +251,6 @@ const ProjectsShowcase = () => {
       <div ref={stickyRef} className="projects-sticky-stage">
         <div className="projects-section-head">
           <div>
-            <p className="projects-section-kicker">01 // SELECTED DROPS</p>
             <div className="projects-title-row">
               <h2 id="projects-section-title">Builds &amp; experiments</h2>
               <img
@@ -332,11 +331,6 @@ const ProjectsShowcase = () => {
               ))}
             </div>
 
-            <p className="projects-deck-hint">
-              {isComplete
-                ? "ALL DROPS VIEWED · KEEP SCROLLING ↓"
-                : `SCROLL TO EXPLORE (${formattedCurrent}/${formattedTotal})`}
-            </p>
           </div>
         </div>
       </div>

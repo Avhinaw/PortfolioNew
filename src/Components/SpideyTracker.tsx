@@ -44,7 +44,6 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
     <section className="spidey-tracker spidey-tracker--poster" aria-labelledby="spidey-tracker-title">
       <div className="spidey-tracker-heading">
         <div>
-          <p className="spidey-tracker-kicker">03 // KINETIC SKILL MATRIX</p>
           <h2 id="spidey-tracker-title">Skill Tracker</h2>
         </div>
         <div className="spidey-tracker-meta">

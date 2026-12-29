@@ -2460,7 +2460,7 @@ a {
 .feature-modal-backdrop,
 .todo-modal-backdrop {
   position: fixed;
-  z-index: 120;
+  z-index: 230;
   inset: 0;
   display: grid;
   place-items: center;
@@ -3920,7 +3920,7 @@ html.has-web-cursor * {
 /* Spidey Swing game */
 .game-modal-backdrop {
   position: fixed;
-  z-index: 140;
+  z-index: 230;
   inset: 0;
   display: grid;
   place-items: center;
@@ -4239,7 +4239,7 @@ body.game-modal-open {
 /* Utility mini-apps */
 .mini-app-modal-backdrop {
   position: fixed;
-  z-index: 145;
+  z-index: 230;
   inset: 0;
   display: grid;
   place-items: center;
@@ -4546,7 +4546,7 @@ body.mini-app-modal-open {
 /* HireBot AI assistant */
 .ai-modal-backdrop {
   position: fixed;
-  z-index: 150;
+  z-index: 230;
   inset: 0;
   display: grid;
   place-items: center;

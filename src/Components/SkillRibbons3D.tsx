@@ -215,6 +215,7 @@ const SkillRibbons3D = ({
   const onSelectSkillRef = useRef(onSelectSkill);
   const ringPulseRef = useRef<Record<string, number>>({});
   const formationGroupsRef = useRef<Record<RibbonFormation, THREE.Group> | null>(null);
+  const renderOnceRef = useRef<(() => void) | null>(null);
 
   activeSkillRef.current = activeSkill;
   trackedCountRef.current = trackedCount;
@@ -233,6 +234,7 @@ const SkillRibbons3D = ({
     if (matchingStyle) {
       ringPulseRef.current[matchingStyle.id] = 1;
     }
+    renderOnceRef.current?.();
   }, [activeSkill, trackedCount, skills.length]);
 
   useEffect(() => {
@@ -241,6 +243,7 @@ const SkillRibbons3D = ({
     groups.orbit.visible = formation === "orbit";
     groups.helix.visible = formation === "helix";
     groups.chain.visible = formation === "chain";
+    renderOnceRef.current?.();
   }, [formation]);
 
   useEffect(() => {
@@ -634,9 +637,16 @@ const SkillRibbons3D = ({
         : null;
 
     observer?.observe(container);
+    renderOnceRef.current = () => {
+      if (reducedMotion) {
+        centerMesh.position.y = formationRef.current === "chain" ? 1.55 : 0;
+        renderer.render(scene, camera);
+      }
+    };
     startLoop();
 
     return () => {
+      renderOnceRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
       resizeObserver?.disconnect();
