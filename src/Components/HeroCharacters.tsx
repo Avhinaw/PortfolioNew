@@ -359,7 +359,7 @@ const HeroCharacters = () => {
     if (!v) return;
     v.defaultMuted = true;
     v.muted = true;
-    void v.play().catch(() => {});
+    void v.play().catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -507,21 +507,21 @@ const HeroCharacters = () => {
     const observer =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
-            ([entry]) => {
-              isInViewport = entry.isIntersecting;
-              if (isInViewport) {
-                void video.play().catch(() => {});
-                startLoop();
-              } else {
-                video.pause();
-                if (rafId) {
-                  window.cancelAnimationFrame(rafId);
-                  rafId = 0;
-                }
+          ([entry]) => {
+            isInViewport = entry.isIntersecting;
+            if (isInViewport) {
+              void video.play().catch(() => { });
+              startLoop();
+            } else {
+              video.pause();
+              if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = 0;
               }
-            },
-            { rootMargin: "140px 0px" },
-          )
+            }
+          },
+          { rootMargin: "140px 0px" },
+        )
         : null;
 
     observer?.observe(canvas);
@@ -1031,17 +1031,17 @@ const HeroCharacters = () => {
     const stageObserver =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
-            ([entry]) => {
-              isStageVisible = entry.isIntersecting;
-              if (isStageVisible) {
-                ensureTickRunning();
-              } else if (!excursionRef.current && rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-            },
-            { rootMargin: "140px 0px" },
-          )
+          ([entry]) => {
+            isStageVisible = entry.isIntersecting;
+            if (isStageVisible) {
+              ensureTickRunning();
+            } else if (!excursionRef.current && rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          },
+          { rootMargin: "140px 0px" },
+        )
         : null;
     stageObserver?.observe(stage);
 
@@ -1153,10 +1153,6 @@ const HeroCharacters = () => {
         aria-label="Interactive mini miners playground — click anywhere on the site to call a character over"
       >
         <div className="hero-playground-topbar">
-          <span className="hero-playground-badge">
-            <i aria-hidden="true" />
-            {isDancing ? "CREW // VIBE CHECK" : "CREW // ROAMING"}
-          </span>
           <div className="hero-playground-actions">
             <button
               type="button"
