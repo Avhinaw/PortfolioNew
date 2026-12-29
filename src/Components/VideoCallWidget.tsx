@@ -42,10 +42,10 @@ const roomKey = "portfolio-video-call-room";
 const socketUrl = getSocketUrl();
 
 const CALL_TOPICS = [
-  "Hiring / full-time role fit 💼",
-  "Freelance / product build 🚀",
-  "Quick 5-min tech vibe check ☕",
-  "Collab on AI / Web3 / n8n ⚡",
+  "Full-time role inquiry",
+  "Freelance / product build",
+  "Quick 5-min technical chat",
+  "AI / Web3 / n8n collaboration",
 ];
 
 function formatCountdown(ms: number): string {
@@ -347,17 +347,17 @@ const VideoCallWidget = () => {
                   aria-label={unavailable ? "Currently unavailable" : "Availability indicator"}
                 />
                 <div>
-                  <p className="video-call-widget__eyebrow">FACE TIME // ZERO ACCOUNT</p>
+                  <p className="video-call-widget__eyebrow">VIDEO CALL // DIRECT</p>
                   <h2 id="video-call-heading">
                     {state === "call"
                       ? "Live video room"
                       : state === "waiting"
                         ? "Ringing Abhinav…"
                         : state === "form"
-                          ? "Send the call invite."
+                          ? "Request a call"
                           : state === "finished"
-                            ? "Call wrapped"
-                            : "Hop on a quick cam?"}
+                            ? "Call ended"
+                            : "Start a video call"}
                   </h2>
                 </div>
               </div>
@@ -388,9 +388,9 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">01 // RADAR CHECK</span>
+                    <span className="video-call-card-num">01 // AVAILABILITY</span>
                     <span className={`video-call-card-pill ${unavailable ? "is-muted" : ""}`}>
-                      {availabilityLoading ? "CHECKING…" : unavailable ? (availability?.busy ? "ON CALL" : "AFK RN") : "DOWN TO TALK"}
+                      {availabilityLoading ? "CHECKING…" : unavailable ? (availability?.busy ? "ON CALL" : "UNAVAILABLE") : "AVAILABLE"}
                     </span>
                   </div>
                   <div className="video-call-closed-copy">
@@ -402,21 +402,21 @@ const VideoCallWidget = () => {
                     <div>
                       <strong>
                         {availabilityLoading
-                          ? "Pinging Abhinav’s radar…"
+                          ? "Checking availability…"
                           : unavailable
                             ? availability?.busy
-                              ? "Already on another call rn"
-                              : "Probably debugging prod rn"
+                              ? "Currently on another call"
+                              : "Currently unavailable"
                             : availability
-                              ? "Abhinav is free to hop on cam"
-                              : "Ready when you are"}
+                              ? "Abhinav is available for a call"
+                              : "Ready to connect"}
                       </strong>
                       <p className="availability-copy">
                         {availabilityLoading
-                          ? "Checking live status…"
+                          ? "Checking status…"
                           : unavailable
-                            ? "Calls are paused right now — slide into email or try in a bit."
-                            : "Direct 1-on-1 WebRTC video call. No login, no calendar links, zero friction."}
+                            ? "Calls are paused right now — send an email or try again shortly."
+                            : "Direct 1-on-1 WebRTC video call. No login or calendar booking required."}
                       </p>
                     </div>
                   </div>
@@ -437,12 +437,9 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">02 // CALL MENU</span>
-                    <span className="video-call-card-pill">PICK A VIBE</span>
+                    <span className="video-call-card-num">02 // TOPICS</span>
+                    <span className="video-call-card-pill">QUICK SELECT</span>
                   </div>
-                  <p className="video-call-card-sub">
-                    Tap a topic to jump straight into the request with it pre-loaded:
-                  </p>
                   <div className="video-call-topics">
                     {CALL_TOPICS.map((topic) => (
                       <button
@@ -476,7 +473,7 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">03 // ZERO FRICTION SETUP</span>
+                    <span className="video-call-card-num">03 // DETAILS</span>
                     <span className="video-call-card-pill">P2P WEBRTC</span>
                   </div>
                   <div className="video-call-lobby-footer">
@@ -537,11 +534,11 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">01 // BEFORE WE CONNECT</span>
-                    <span className="video-call-card-pill">NO CAP</span>
+                    <span className="video-call-card-num">01 // PERMISSIONS</span>
+                    <span className="video-call-card-pill">DIRECT</span>
                   </div>
                   <p className="video-call-card-sub">
-                    Browser only asks for mic &amp; cam once Abhinav actually accepts your request.
+                    Mic and camera access is only requested after Abhinav accepts.
                   </p>
                   <div className="video-call-topics">
                     {CALL_TOPICS.map((topic) => (
@@ -585,8 +582,8 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">02 // DROP THE INVITE</span>
-                    <span className="video-call-card-pill">LIVE RING</span>
+                    <span className="video-call-card-num">02 // CALL REQUEST</span>
+                    <span className="video-call-card-pill">LIVE</span>
                   </div>
                   <form className="video-call-form" onSubmit={submitRequest}>
                     <label htmlFor="visitor-name">
@@ -596,20 +593,20 @@ const VideoCallWidget = () => {
                       id="visitor-name"
                       value={visitorName}
                       onChange={(event) => setVisitorName(event.target.value)}
-                      placeholder="who's calling? (alex, sam, etc.)"
+                      placeholder="Your name"
                       maxLength={80}
                       autoComplete="name"
                       required
                     />
 
                     <label htmlFor="visitor-message">
-                      What are we cooking? <small>Optional</small>
+                      Topic <small>Optional</small>
                     </label>
                     <textarea
                       id="visitor-message"
                       value={visitorMessage}
                       onChange={(event) => setVisitorMessage(event.target.value)}
-                      placeholder="Quick project intro, role, or vibe check…"
+                      placeholder="Brief intro or topic…"
                       maxLength={500}
                       rows={4}
                     />
@@ -799,23 +796,23 @@ const VideoCallWidget = () => {
                   }
                 >
                   <div className="video-call-card-head">
-                    <span className="video-call-card-num">01 // CALL WRAPPED</span>
-                    <span className="video-call-card-pill is-muted">GGS</span>
+                    <span className="video-call-card-num">01 // CALL ENDED</span>
+                    <span className="video-call-card-pill is-muted">DONE</span>
                   </div>
                   <div className="video-call-gif-row">
                     <img src={flowersCatGif} alt="Cute cat offering flowers" className="video-call-gif" />
                     <div>
                       <h3>
                         {endReason === "rejected"
-                          ? "Abhinav couldn’t hop on rn."
+                          ? "Abhinav couldn’t join right now."
                           : endReason === "expired" || endReason === "timeout"
-                            ? "Timer wrapped — all good."
-                            : "Thanks for pulling up."}
+                            ? "Request timed out."
+                            : "Call ended."}
                       </h3>
                       <p>
                         {endReason === "ended"
-                          ? "The video call ended cleanly."
-                          : "Feel free to ring again later or shoot an email."}
+                          ? "The video call ended."
+                          : "Feel free to try again later or send an email."}
                       </p>
                     </div>
                   </div>
@@ -843,7 +840,7 @@ const VideoCallWidget = () => {
                     <span className="video-call-card-pill">EMAIL</span>
                   </div>
                   <p className="video-call-card-sub">
-                    Need to drop links, specs, or a quick follow-up? Slide straight to Gmail:
+                    Need to share links or specs? Send an email:
                   </p>
                   <div className="video-call-form__actions">
                     <a

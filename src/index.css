@@ -1136,7 +1136,7 @@ a {
   justify-content: space-between;
   height: 100vh;
   height: 100dvh;
-  padding: clamp(1rem, 2.8vh, 2rem) 0 clamp(0.85rem, 2.4vh, 1.5rem);
+  padding: clamp(4.35rem, 8vh, 5.1rem) 0 clamp(0.85rem, 2.2vh, 1.5rem);
   overflow: visible;
 }
 
@@ -1147,14 +1147,8 @@ a {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.85rem;
-  margin-bottom: 0.5rem;
-}
-
-@media (max-width: 1023px) {
-  .projects-section-head {
-    padding-right: 3.5rem;
-  }
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
 }
 
 .projects-deck-viewport {
@@ -1165,6 +1159,7 @@ a {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+  touch-action: pan-y;
 }
 
 .projects-deck-stage {
@@ -1358,6 +1353,7 @@ a {
   justify-content: space-between;
   gap: 1rem;
   margin-top: 2rem;
+  margin-bottom: 4.5rem;
   padding: 1rem 1.2rem;
   background: color-mix(in srgb, var(--card-bg) 86%, var(--page-bg));
   border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
@@ -1885,11 +1881,6 @@ a {
   transform: perspective(440px) translateY(-3px) rotateX(var(--fold-rx, 6deg)) rotateY(var(--fold-ry, -8deg)) skewX(var(--fold-skew, 2deg)) scale(1.04, 0.97);
 }
 
-.portfolio-shell [aria-label='Project carousel controls'] button {
-  color: var(--ink);
-  background: var(--card-bg);
-}
-
 /* 1. Glassmorphism */
 .portfolio-shell[data-style='glassmorphism'] {
   --page-bg: #071014;
@@ -1931,8 +1922,7 @@ a {
 
 .portfolio-shell[data-style='neumorphism'] .project-box,
 .portfolio-shell[data-style='neumorphism'] .intro-status-pill,
-.portfolio-shell[data-style='neumorphism'] .theme-style-trigger,
-.portfolio-shell[data-style='neumorphism'] [aria-label='Project carousel controls'] button {
+.portfolio-shell[data-style='neumorphism'] .theme-style-trigger {
   border: 0;
   box-shadow: var(--card-shadow);
 }
@@ -1960,8 +1950,7 @@ a {
 
 .portfolio-shell[data-style='neobrutalism'] .project-box,
 .portfolio-shell[data-style='neobrutalism'] .intro-status-pill,
-.portfolio-shell[data-style='neobrutalism'] .theme-style-trigger,
-.portfolio-shell[data-style='neobrutalism'] [aria-label='Project carousel controls'] button {
+.portfolio-shell[data-style='neobrutalism'] .theme-style-trigger {
   border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent);
   box-shadow: var(--card-shadow);
 }
@@ -1991,21 +1980,6 @@ a {
 
 .portfolio-shell[data-style='bento'] .project-box {
   box-shadow: var(--card-shadow);
-  width: clamp(240px, 24vw, 360px) !important;
-}
-
-.portfolio-shell[data-style='bento'] .project-box:nth-child(2n) {
-  --card-bg: #16263a;
-  transform: translateY(18px);
-}
-
-.portfolio-shell[data-style='bento'] .project-box:nth-child(3n) {
-  --card-bg: #142a26;
-  width: clamp(260px, 27vw, 400px) !important;
-}
-
-.portfolio-shell[data-style='bento'] .project-box:nth-child(4n) {
-  --card-bg: #251d35;
 }
 
 /* 5. Minimalism & Swiss Style */
@@ -2027,8 +2001,7 @@ a {
 
 .portfolio-shell[data-style='swiss'] .project-box,
 .portfolio-shell[data-style='swiss'] .intro-status-pill,
-.portfolio-shell[data-style='swiss'] .theme-style-trigger,
-.portfolio-shell[data-style='swiss'] [aria-label='Project carousel controls'] button {
+.portfolio-shell[data-style='swiss'] .theme-style-trigger {
   border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
@@ -3167,8 +3140,8 @@ body.todo-modal-open {
 .availability-toast {
   position: fixed;
   z-index: 110;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: calc(5.15rem + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -3210,7 +3183,7 @@ body.todo-modal-open {
 @media (max-width: 520px) {
   .availability-toast {
     right: 0.75rem;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    bottom: calc(4.85rem + env(safe-area-inset-bottom));
     width: min(calc(100% - 1.5rem), 21rem);
     font-size: 0.72rem;
   }
@@ -5989,27 +5962,62 @@ body.ai-modal-open {
   }
 
   .app-wheel-backdrop {
-    padding-top: 4.3rem;
+    place-items: center;
+    overflow-y: auto;
+    padding: 4.5rem 0.75rem 6rem;
   }
 
   .app-wheel {
-    width: min(20rem, calc(100vw - 2rem));
-    height: min(20rem, calc(100vw - 2rem));
+    width: min(19.5rem, calc(100vw - 1.5rem));
+    height: min(19.5rem, calc(100vw - 1.5rem));
   }
 
   .app-wheel-spider {
     top: calc(100% - 1.8rem);
-    width: clamp(8rem, 31vw, 10.5rem);
+    width: clamp(7.5rem, 29vw, 10rem);
   }
 
   .app-wheel-option {
-    transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.82), calc(var(--wheel-y) * 0.82)) scale(0.45);
+    transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.8), calc(var(--wheel-y) * 0.8)) scale(0.45);
   }
 
   @keyframes app-wheel-option-in {
     to {
       opacity: 1;
-      transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.82), calc(var(--wheel-y) * 0.82)) scale(1);
+      transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.8), calc(var(--wheel-y) * 0.8)) scale(1);
+    }
+  }
+}
+
+@media (max-width: 420px), (max-height: 660px) {
+  .app-wheel-backdrop {
+    padding: 3.5rem 0.75rem 5rem;
+  }
+
+  .app-wheel {
+    width: min(17rem, calc(100vw - 1.25rem));
+    height: min(17rem, calc(100vw - 1.25rem));
+  }
+
+  .app-wheel-center {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+
+  .app-wheel-option-icon {
+    width: 2.85rem;
+    height: 2.85rem;
+    font-size: 1.15rem;
+  }
+
+  .app-wheel-option {
+    transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.68), calc(var(--wheel-y) * 0.68)) scale(0.45);
+  }
+
+  @keyframes app-wheel-option-in {
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) translate(calc(var(--wheel-x) * 0.68), calc(var(--wheel-y) * 0.68)) scale(1);
     }
   }
 }
@@ -6751,7 +6759,7 @@ body.ai-modal-open {
 
 .workflow-bh-hud {
   position: absolute;
-  top: clamp(4.1rem, 7.5vh, 5.1rem);
+  top: clamp(4.45rem, 8.2vh, 5.3rem);
   left: 50%;
   z-index: 15;
   display: flex;
@@ -8830,7 +8838,7 @@ body.ai-modal-open {
   }
 
   .workflow-burst-receipts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
   }
 
   .workflow-burst-branches,
@@ -10225,5 +10233,182 @@ body.ai-modal-open {
   100% {
     opacity: 0;
     transform: translate3d(-50%, -50%, 0) scale(0.18, 0.03);
+  }
+}
+
+/* ==========================================================================
+   Responsive UI/UX Hardening (Mobile, Tablet & Short Viewports)
+   ========================================================================== */
+
+@media (hover: none) {
+  .project-deck-slot[data-active='true'] .project-box-live {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .intro-hero {
+    padding-top: 1.1rem;
+  }
+
+  .intro-meta-row {
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .intro-status-pill,
+  .intro-suit-pill {
+    max-width: 100%;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.7rem;
+  }
+
+  .intro-status-copy {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .intro-title {
+    font-size: clamp(2.15rem, 10.2vw, 2.85rem);
+  }
+
+  .hero-playground {
+    min-height: 18.5rem;
+  }
+
+  .hero-playground-stage {
+    min-height: 15.5rem;
+  }
+
+  .hero-irl-cutout-wrap {
+    right: 0.1rem;
+    width: 6.8rem;
+    height: 11.4rem;
+  }
+
+  .music-cat-sticker.is-docked {
+    top: 4.9rem;
+    right: 0.85rem;
+  }
+
+  .projects-sticky-stage {
+    padding-top: 4.4rem;
+  }
+
+  .projects-section-head {
+    align-items: center;
+  }
+
+  .project-box-img {
+    height: clamp(150px, 27dvh, 260px);
+  }
+
+  .project-box-copy {
+    padding: 0.85rem 0.95rem 3.1rem;
+  }
+
+  .project-box-github {
+    bottom: 0.75rem;
+    left: 0.95rem;
+    padding: 0.45rem 0.82rem;
+  }
+
+  .spidey-tracker-heading {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .spidey-tracker-meta {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .spidey-map--3d {
+    min-height: clamp(20rem, 48dvh, 26rem);
+  }
+
+  .spidey-poster-arrows {
+    width: 100%;
+  }
+
+  .spidey-poster-step {
+    flex: 1 1 8.5rem;
+    text-align: center;
+  }
+
+  .workflow-bh-dock {
+    width: min(94vw, 48rem);
+  }
+
+  .workflow-deck-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.18rem;
+    scrollbar-width: none;
+  }
+
+  .workflow-deck-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workflow-deck-tab {
+    flex: 0 0 auto;
+  }
+
+  .workflow-cards-topbar {
+    flex-wrap: wrap;
+  }
+
+  .portfolio-footer {
+    margin-bottom: 5.2rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .portfolio-footer-cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ai-modal,
+  .todo-modal,
+  .mini-app-modal {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-irl-cutout-wrap {
+    width: 5.8rem;
+    height: 9.8rem;
+  }
+
+  .intro-social-chip {
+    padding: 0.56rem 0.92rem;
+    font-size: 0.7rem;
+  }
+
+  .spidey-formation-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .spidey-formation-tab {
+    flex: 1;
+    padding: 0.36rem 0.45rem;
+    text-align: center;
+  }
+}
+
+@media (max-height: 700px) {
+  .workflow-folder.workflow-converge-card .workflow-folder-stack {
+    height: clamp(11.4rem, 24dvh, 14.5rem);
+  }
+
+  .project-box-img {
+    height: clamp(145px, 26dvh, 240px);
   }
 }

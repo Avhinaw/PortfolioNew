@@ -59,8 +59,6 @@ const MATTE_SILK_COLORS = [
   "#16a394",
 ];
 
-const DEFAULT_STAMPS = ["SILK!", "FOLD!", "FLUTTER!", "SOFT!", "SWISH!"];
-
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 const seedSilkButton = (el: HTMLElement) => {
@@ -82,25 +80,12 @@ const seedSilkButton = (el: HTMLElement) => {
   el.style.setProperty("--silk-crease-rot", `${Math.round(rand(-38, 38))}deg`);
 
   if (!isRound) {
-    // Organic asymmetric soft silk drape corners
     const tl = Math.round(rand(12, 20));
     const tr = Math.round(rand(8, 18));
     const br = Math.round(rand(13, 22));
     const bl = Math.round(rand(9, 17));
     el.style.setProperty("--silk-radius", `${tl}px ${tr}px ${br}px ${bl}px`);
   }
-};
-
-const pickClickStamp = (control: HTMLElement): string => {
-  if (control.matches(".cat-council-pet-btn, .cat-council-card")) return "BOOP!";
-  if (control.matches(".workflow-cook-btn")) return "COOK!";
-  if (control.matches(".spidey-next-button, .spidey-poster-step")) return "TRACK!";
-  if (control.matches(".hire-me-primary, .portfolio-footer-cta")) return "SWISH!";
-  if (control.matches(".project-box-github, .intro-social-chip[href]")) return "OPEN ↗";
-  if (control.matches(".video-call-launcher, .video-call-button, .live-chat-primary-btn, .live-chat-send-btn")) return "PING!";
-  if (control.matches(".hero-dance-btn")) return "DANCE!";
-  if (control.matches("[aria-label*='Close'], .workflow-burst-close, .video-call-modal-close, .live-chat-close-btn")) return "FOLD";
-  return DEFAULT_STAMPS[Math.floor(Math.random() * DEFAULT_STAMPS.length)];
 };
 
 const spawnScreenClickBurst = (x: number, y: number, control: HTMLElement) => {
@@ -142,13 +127,6 @@ const spawnScreenClickBurst = (x: number, y: number, control: HTMLElement) => {
     );
     root.appendChild(spark);
   }
-
-  // 3. Soft silky tag pop
-  const stamp = document.createElement("span");
-  stamp.className = "click-cloth-stamp";
-  stamp.textContent = pickClickStamp(control);
-  stamp.style.setProperty("--stamp-rot", `${rand(-10, 10).toFixed(1)}deg`);
-  root.appendChild(stamp);
 
   document.body.appendChild(root);
   window.setTimeout(() => root.remove(), 760);

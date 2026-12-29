@@ -304,10 +304,11 @@ const ProjectBox = ({
   }, [renderSplashFrame]);
 
   useEffect(() => {
+    const splashState = splashStateRef.current;
     return () => {
-      if (splashStateRef.current.rafId) {
-        window.cancelAnimationFrame(splashStateRef.current.rafId);
-        splashStateRef.current.rafId = 0;
+      if (splashState.rafId) {
+        window.cancelAnimationFrame(splashState.rafId);
+        splashState.rafId = 0;
       }
     };
   }, []);

@@ -53,76 +53,76 @@ type Workflow = {
 
 const workflows: Workflow[] = [
   {
-    category: "CI/CD // NO MANUAL L'S",
-    vibeBadge: "AFK COMPILER ⚡",
+    category: "CI/CD // ANDROID",
+    vibeBadge: "REMOTE BUILD",
     shortLabel: "APK CI/CD",
-    title: "Auto-Cooking Android APKs",
-    description: "User clicks one button, Docker + GitHub Actions lock in and compile the whole React Native APK while we touch grass.",
-    genzTagline: "Zero manual Gradle pain. Trigger, cook, drop the APK link.",
+    title: "Automated Android APK Builds",
+    description: "One trigger starts Docker and GitHub Actions to compile and ship the React Native APK automatically.",
+    genzTagline: "Trigger a build and get a signed APK link.",
     tools: ["GitHub Actions", "Docker", "Android SDK", "Gradle"],
-    abductionTokens: ["A", "P", "K", "DOCKER", "GRADLE", "CI/CD", "BUILD", "SHIP", "⚡"],
+    abductionTokens: ["A", "P", "K", "DOCKER", "GRADLE", "CI/CD", "BUILD", "SHIP"],
     receipts: [
-      { label: "HUMAN CLICKS", value: "1 TOTAL" },
-      { label: "BUILD ENV", value: "DOCKERIZED" },
-      { label: "DELIVERY", value: "AUTO-PING" },
+      { label: "TRIGGER", value: "1 CLICK" },
+      { label: "ENVIRONMENT", value: "DOCKER" },
+      { label: "DELIVERY", value: "DIRECT LINK" },
     ],
     steps: [
-      { title: "Drop the Request", detail: "User smashes build on the site — webhook wakes up instantly." },
-      { title: "Let Gradle Cook", detail: "Docker + Android SDK spin up and compile the React Native bundle." },
-      { title: "Yeet to Target", detail: "Freshly signed APK deploys straight to the release bucket. Zero drama." },
-      { title: "Ping & Download", detail: "User gets an instant alert with a ready-to-install APK link." },
+      { title: "Trigger Build", detail: "Webhook starts a fresh workflow run from the web app." },
+      { title: "Compile Bundle", detail: "Docker and Android SDK compile the React Native APK." },
+      { title: "Publish Artifact", detail: "Signed APK uploads to the release bucket." },
+      { title: "Send Download Link", detail: "Ready-to-install APK link returns to the user." },
     ],
   },
   {
-    category: "AI // MAIN CHARACTER TRIP",
-    vibeBadge: "NO 47 TABS ✈️",
+    category: "AI // ITINERARIES",
+    vibeBadge: "ROUTE PLANNER",
     shortLabel: "AI Trip Flow",
     title: "Idea to Full Trip Plan",
-    description: "Spill chaotic destination vibes and dates — the AI flow shapes them into a clean, explore-ready itinerary in seconds.",
-    genzTagline: "From 'we should go somewhere' to an actual locked-in itinerary.",
+    description: "Turns rough destination notes and dates into a structured day-by-day itinerary.",
+    genzTagline: "Prompt to structured itinerary in seconds.",
     tools: ["React", "AI", "Travel Data"],
-    abductionTokens: ["A", "I", "TRIP", "ROUTE", "PLAN", "VIBES", "LLM", "BOOK", "✦"],
+    abductionTokens: ["A", "I", "TRIP", "ROUTE", "PLAN", "LLM", "BOOK"],
     receipts: [
-      { label: "TABS SAVED", value: "47+ CLOSED" },
-      { label: "VIBE CHECK", value: "PASSED" },
-      { label: "OUTPUT", value: "READY TO BOOK" },
+      { label: "INPUT", value: "DATES + NOTES" },
+      { label: "PIPELINE", value: "STRUCTURED AI" },
+      { label: "OUTPUT", value: "ITINERARY" },
     ],
     steps: [
-      { title: "Spill the Vibes", detail: "Collect destination, dates, budget, and chaotic side-quest interests." },
-      { title: "AI Cooks the Route", detail: "LLM flow turns raw moodboards into a realistic day-by-day route." },
-      { title: "Serve the Plan", detail: "Drops clean, clickable trip cards ready to explore immediately." },
+      { title: "Collect Inputs", detail: "Gather destination, travel dates, budget, and interests." },
+      { title: "Build Route", detail: "Generate a realistic day-by-day plan from travel data." },
+      { title: "Render Schedule", detail: "Present interactive trip cards ready for editing." },
     ],
   },
   {
-    category: "N8N // ZERO DUPE ERA",
-    vibeBadge: "DATA GLOW-UP 🧠",
+    category: "N8N // CRM SYNC",
+    vibeBadge: "CRM PIPELINE",
     shortLabel: "n8n Sync",
     title: "Patient Sync & Consent Flow",
-    description: "Scheduled n8n cron grabs Cliniko patients, deletes the clones, stacks clinic + appointment lore, and keeps marketing DND strictly legal.",
-    genzTagline: "Deduplicated contacts, enriched lore, and respectful DND routing.",
+    description: "Scheduled n8n workflow fetches Cliniko patients, deduplicates records, enriches visit history, and keeps GoHighLevel DND flags compliant.",
+    genzTagline: "Deduplicated patient records and strict consent routing.",
     tools: ["Cliniko", "n8n", "GoHighLevel", "Email DND", "SMS DND"],
     abductionTokens: ["N", "8", "N", "SYNC", "CLINIKO", "DEDUPE", "GHL", "DND", "01"],
     receipts: [
-      { label: "CLONE RECORDS", value: "DELETED" },
-      { label: "LORE ADDED", value: "CLINIC + VISITS" },
-      { label: "DND SAFETY", value: "LOCKED IN" },
+      { label: "DUPLICATES", value: "REMOVED" },
+      { label: "CONTEXT", value: "CLINIC + VISITS" },
+      { label: "DND RULES", value: "ENFORCED" },
     ],
     steps: [
-      { title: "Cron Wakes Up", detail: "Schedule trigger fires two Cliniko queries and splits the payload." },
-      { title: "Bye-Bye Clones", detail: "Appends both streams and deduplicates repeat patients. Clean records only." },
-      { title: "Stack the Lore", detail: "Attaches clinic, latest practitioner, visit count & last-seen spot." },
-      { title: "Sync to GHL", detail: "Filters missing GoHighLevel IDs, then creates or updates contacts." },
+      { title: "Scheduled Fetch", detail: "Cron trigger queries Cliniko patient endpoints and splits items." },
+      { title: "Deduplicate Records", detail: "Merge streams and filter out duplicate patient entries." },
+      { title: "Attach Visit Data", detail: "Add clinic, practitioner, visit count, and last appointment." },
+      { title: "Sync GoHighLevel", detail: "Create or update contacts cleanly in GoHighLevel." },
     ],
     consentBranches: [
       {
-        title: "Said Yes ✅",
-        detail: "Email DND stays OFF. SMS DND only flips if separate SMS opt-in says green light.",
+        title: "Opted In",
+        detail: "Email DND stays OFF. SMS DND toggles only if SMS consent is explicitly granted.",
         tags: "+ accepted_email_marketing · - email opt-out",
         allowed: true,
       },
       {
-        title: "No Spam Zone 🚫",
-        detail: "Email DND locks ON immediately. Zero unsolicited blasts. SMS stays chill unless subscribed.",
+        title: "Opted Out",
+        detail: "Email DND stays ON automatically. SMS remains gated unless separately opted in.",
         tags: "+ email opt-out · - accepted_email_marketing",
         allowed: false,
       },
@@ -131,13 +131,13 @@ const workflows: Workflow[] = [
       {
         src: clinikoSyncImage,
         alt: "Scheduled n8n workflow fetching Cliniko patient records, merging and deduplicating results, enriching them with clinic, practitioner and appointment data, then creating or updating GoHighLevel contacts.",
-        caption: "n8n cron: Cliniko fetch → dedupe → lore enrich → GHL sync",
+        caption: "n8n cron: Cliniko fetch → dedupe → enrich → GHL sync",
         variant: "wide",
       },
       {
         src: consentTagsImage,
         alt: "GoHighLevel automation checking email marketing consent and adding or removing tags based on the consent value.",
-        caption: "GHL consent gatekeeper & DND tag swap",
+        caption: "GoHighLevel consent check & DND tags",
         variant: "portrait",
       },
     ],
@@ -819,10 +819,10 @@ const WorkflowShowcase = () => {
   const activeWorkflow = workflows[hud.activeIndex] ?? workflows[0];
   const hudStatusText =
     hud.phase === "absorbed"
-      ? `3/${workflows.length} ABSORBED · ENTERING SKILL TRACKER ↓`
+      ? `${workflows.length}/${workflows.length} COMPLETE`
       : hud.phase === "sucking"
-        ? `PULLING 0${hud.activeIndex + 1}/0${workflows.length} INTO HORIZON`
-        : `SHOWCASING 0${hud.activeIndex + 1}/0${workflows.length} · ${activeWorkflow.shortLabel.toUpperCase()}`;
+        ? `0${hud.activeIndex + 1}/0${workflows.length} · ${activeWorkflow.shortLabel.toUpperCase()}`
+        : `0${hud.activeIndex + 1}/0${workflows.length} · ${activeWorkflow.shortLabel.toUpperCase()}`;
 
   return (
     <section ref={sectionRef} id="workflows" className="workflow-showcase workflow-runway" aria-label="Workflow showcase">
@@ -840,7 +840,7 @@ const WorkflowShowcase = () => {
 
           <header className="workflow-bh-hud">
             <div className="workflow-bh-hud-left">
-              <span className="workflow-bh-kicker">WORKFLOWS // EVENT HORIZON</span>
+              <span className="workflow-bh-kicker">WORKFLOWS</span>
               <span className={`workflow-bh-status is-${hud.phase}`}>
                 <i aria-hidden="true" />
                 {hudStatusText}
@@ -1029,7 +1029,7 @@ const WorkflowShowcase = () => {
                 }
               >
                 <div className="workflow-burst-card-head">
-                  <span className="workflow-burst-card-num">01 // THE VIBE</span>
+                  <span className="workflow-burst-card-num">01 // OVERVIEW</span>
                   <span className="workflow-burst-pill">{renderedWorkflow.vibeBadge}</span>
                 </div>
                 <p className="workflow-burst-kicker">{renderedWorkflow.category}</p>
@@ -1057,8 +1057,8 @@ const WorkflowShowcase = () => {
                 }
               >
                 <div className="workflow-burst-card-head">
-                  <span className="workflow-burst-card-num">02 // HOW IT COOKS</span>
-                  <span className="workflow-burst-pill">{renderedWorkflow.steps.length} MOVES</span>
+                  <span className="workflow-burst-card-num">02 // STEPS</span>
+                  <span className="workflow-burst-pill">{renderedWorkflow.steps.length} STEPS</span>
                 </div>
                 <ol className="workflow-burst-steps">
                   {renderedWorkflow.steps.map((step, index) => {
@@ -1099,8 +1099,8 @@ const WorkflowShowcase = () => {
                 }
               >
                 <div className="workflow-burst-card-head">
-                  <span className="workflow-burst-card-num">03 // STACK &amp; RECEIPTS</span>
-                  <span className="workflow-burst-pill">NO FLUFF</span>
+                  <span className="workflow-burst-card-num">03 // STACK &amp; METRICS</span>
+                  <span className="workflow-burst-pill">TOOLS</span>
                 </div>
 
                 <div className="workflow-burst-receipts">
@@ -1149,10 +1149,10 @@ const WorkflowShowcase = () => {
               >
                 <div className="workflow-burst-card-head">
                   <span className="workflow-burst-card-num">
-                    {renderedWorkflow.images ? "04 // SCREENSHOT RECEIPTS" : "04 // LIVE VIBE RUNNER"}
+                    {renderedWorkflow.images ? "04 // SCREENSHOTS" : "04 // FLOW RUNNER"}
                   </span>
                   <span className="workflow-burst-pill">
-                    {renderedWorkflow.images ? "TAP TO ZOOM" : simDone ? "SHIPPED FR 🔥" : simRunning ? "COOKING..." : "INTERACTIVE"}
+                    {renderedWorkflow.images ? "ZOOM" : simDone ? "COMPLETE" : simRunning ? "RUNNING..." : "SIMULATION"}
                   </span>
                 </div>
 
@@ -1199,14 +1199,14 @@ const WorkflowShowcase = () => {
                             >
                               <span>{passed ? "✓" : active ? "▶" : "·"}</span>
                               <span>{step.title}</span>
-                              {active && !simDone && <em>cooking…</em>}
+                              {active && !simDone && <em>running…</em>}
                               {passed && <em>done</em>}
                             </p>
                           );
                         })}
                         {simDone && (
                           <p className="workflow-burst-done">
-                            ✨ zero errors. straight to prod, no cap.
+                            Done. Ready for release.
                           </p>
                         )}
                       </div>
@@ -1219,7 +1219,7 @@ const WorkflowShowcase = () => {
                       disabled={simRunning}
                     >
                       <MdPlayArrow aria-hidden="true" />
-                      <span>{simRunning ? "Letting it cook…" : simDone ? "Run it back ↻" : "Cook this flow ⚡"}</span>
+                      <span>{simRunning ? "Running…" : simDone ? "Run again ↻" : "Run flow"}</span>
                     </button>
                   </div>
                 )}

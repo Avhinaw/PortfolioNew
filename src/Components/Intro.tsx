@@ -43,17 +43,17 @@ type TrailCard = {
 };
 
 const hoverGifs: HoverGifItem[] = [
-  { src: typingFastGif, tag: "01 // 3AM HOTFIX" },
-  { src: glaringCatGif, tag: "02 // SUS CODE" },
-  { src: catThumbsUpGif, tag: "03 // LGTM" },
-  { src: beatboxingCatGif, tag: "04 // BEATBOX" },
-  { src: crunchyCatGif, tag: "05 // CRUNCH" },
-  { src: happySpinCatGif, tag: "06 // HAPPI" },
-  { src: catLikeGif, tag: "07 // +1 VIBE" },
-  { src: catFlowersGif, tag: "08 // FOR YOU" },
+  { src: typingFastGif, tag: "01 // CODE" },
+  { src: glaringCatGif, tag: "02 // FOCUS" },
+  { src: catThumbsUpGif, tag: "03 // READY" },
+  { src: beatboxingCatGif, tag: "04 // AUDIO" },
+  { src: crunchyCatGif, tag: "05 // BREAK" },
+  { src: happySpinCatGif, tag: "06 // HAPPY" },
+  { src: catLikeGif, tag: "07 // LIKE" },
+  { src: catFlowersGif, tag: "08 // FLOWERS" },
   { src: catCuteGif, tag: "09 // MEOW" },
   { src: whiskersCatGif, tag: "10 // HIRE ME" },
-  { src: happyCatGif, tag: "11 // VIBING" },
+  { src: happyCatGif, tag: "11 // CHILL" },
   { src: elgatitoFlowersGif, tag: "12 // FLOWERS" },
   { src: elgatitoLovesGif, tag: "13 // HEARTS" },
 ];
@@ -249,8 +249,6 @@ const Intro = ({
           >
             <p className="intro-eyebrow">
               <span>BLR, IN</span>
-              <span aria-hidden="true">·</span>
-              <span>SHIPPING DAILY</span>
             </p>
 
             <h1 className="intro-title">
@@ -293,7 +291,7 @@ const Intro = ({
             </h1>
 
             <p className="intro-lead">
-              Tactile web interfaces, zero-fluff automation flows, AI integrations, Web3 builds, and CI/CD runners — crafted with kinetic energy.
+              Tactile web interfaces, automation flows, AI integrations, Web3 builds, and CI/CD pipelines.
             </p>
           </div>
 

@@ -40,10 +40,10 @@ const ROOM_KEY = "portfolio-live-chat-room";
 const socketUrl = getSocketUrl();
 
 const QUICK_STARTERS = [
-  "Yo Abhinav! Portfolio goes crazy 🔥",
-  "Tryna collab / hire you 👀",
-  "Quick question on one of your builds ⚡",
-  "Just saying hi + paying cat tax 🐱",
+  "Hi Abhinav, wanted to connect about your work.",
+  "Interested in working together / hiring.",
+  "Quick question about one of your projects.",
+  "Just stopping by to say hello.",
 ];
 
 function formatCountdown(ms: number): string {
@@ -547,15 +547,15 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
           <div className="live-chat-identity">
             <span className={`live-chat-dot ${availability?.available ? "is-live" : ""}`} aria-hidden="true" />
             <div>
-              <p className="live-chat-eyebrow">SAY HI // DIRECT PING</p>
+              <p className="live-chat-eyebrow">DIRECT CHAT</p>
               <h2 id="live-chat-heading">
                 {stage === "chat"
-                  ? "Live w/ Abhinav"
+                  ? "Chat with Abhinav"
                   : stage === "waiting"
-                    ? "Ping in flight…"
+                    ? "Sending request…"
                     : stage === "finished"
-                      ? "Chat wrapped"
-                      : "Slide into live chat."}
+                      ? "Chat ended"
+                      : "Start a live chat."}
               </h2>
             </div>
           </div>
@@ -599,9 +599,9 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               }
             >
               <div className="live-chat-card-head">
-                <span className="live-chat-card-num">01 // VIBE CHECK</span>
+                <span className="live-chat-card-num">01 // STATUS</span>
                 <span className={`live-chat-card-pill ${unavailable ? "is-muted" : ""}`}>
-                  {availabilityLoading ? "PINGING…" : unavailable ? "AFK RN" : "ONLINE ⚡"}
+                  {availabilityLoading ? "CHECKING…" : unavailable ? "OFFLINE" : "ONLINE"}
                 </span>
               </div>
 
@@ -614,15 +614,15 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                 <div>
                   <strong>
                     {availabilityLoading
-                      ? "Checking if Abhinav is around…"
+                      ? "Checking availability…"
                       : unavailable
-                        ? "Abhinav is AFK rn"
-                        : "Abhinav is online & locked in"}
+                        ? "Abhinav is away"
+                        : "Abhinav is online"}
                   </strong>
                   <p>
                     {unavailable
-                      ? "Live chat is paused for a bit. Drop an email and he'll slide back ASAP."
-                      : "Hit send — Abhinav gets an instant Telegram ping and replies live right here."}
+                      ? "Live chat is offline right now. Send an email instead."
+                      : "Send a message to notify Abhinav directly for a live reply."}
                   </p>
                 </div>
               </div>
@@ -637,8 +637,8 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                   <strong>REALTIME</strong>
                 </div>
                 <div className="live-chat-mini-stat">
-                  <small>BOTS</small>
-                  <strong>0% FR</strong>
+                  <small>REPLY</small>
+                  <strong>DIRECT</strong>
                 </div>
               </div>
             </article>
@@ -658,16 +658,16 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
             >
               <div className="live-chat-card-head">
                 <span className="live-chat-card-num">
-                  {unavailable ? "02 // DIRECT ROUTE" : "02 // ICEBREAKERS"}
+                  {unavailable ? "02 // EMAIL" : "02 // QUICK NOTES"}
                 </span>
                 <span className="live-chat-card-pill">
-                  {unavailable ? "GMAIL" : "1-TAP FILL"}
+                  {unavailable ? "GMAIL" : "PRESETS"}
                 </span>
               </div>
 
               {unavailable ? (
                 <div className="live-chat-unavailable-box">
-                  <p>No stress — shoot a direct mail instead and skip the queue completely.</p>
+                  <p>Send a direct email instead.</p>
                   <a
                     href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
                     className="live-chat-primary-btn"
@@ -679,7 +679,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               ) : (
                 <>
                   <p className="live-chat-card-sub">
-                    Don&apos;t wanna overthink the opener? Tap any vibe to load it:
+                    Quick prompts:
                   </p>
                   <div className="live-chat-starters" aria-label="Quick message starters">
                     {QUICK_STARTERS.map((starter) => (
@@ -712,32 +712,32 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                 }
               >
                 <div className="live-chat-card-head">
-                  <span className="live-chat-card-num">03 // DROP A NOTE</span>
-                  <span className="live-chat-card-pill">NO SIGNUP</span>
+                  <span className="live-chat-card-num">03 // MESSAGE</span>
+                  <span className="live-chat-card-pill">DIRECT</span>
                 </div>
 
                 <form className="live-chat-form" onSubmit={submitStartChat}>
                   <label htmlFor="live-chat-name">
-                    Who&apos;s sliding in? <span>*</span>
+                    Name <span>*</span>
                   </label>
                   <input
                     id="live-chat-name"
                     value={visitorName}
                     onChange={(event) => setVisitorName(event.target.value)}
-                    placeholder="Alex from Acme (or just Alex)"
+                    placeholder="Your name"
                     maxLength={80}
                     autoComplete="name"
                     required
                   />
 
                   <label htmlFor="live-chat-message">
-                    Your note <small>Optional</small>
+                    Message <small>Optional</small>
                   </label>
                   <textarea
                     id="live-chat-message"
                     value={initialMessage}
                     onChange={(event) => setInitialMessage(event.target.value)}
-                    placeholder="Yo Abhinav! Wanted to say hi and ask about…"
+                    placeholder="Write a note..."
                     maxLength={500}
                     rows={4}
                   />
@@ -750,11 +750,11 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
 
                   <div className="live-chat-form-actions">
                     <button type="button" className="live-chat-quiet-btn" onClick={onClose}>
-                      Dip
+                      Close
                     </button>
                     <button type="submit" className="live-chat-primary-btn" disabled={busy || availabilityLoading}>
                       <MdBolt aria-hidden="true" />
-                      <span>{busy ? "Pinging Abhinav…" : "Ping Abhinav ⚡"}</span>
+                      <span>{busy ? "Sending…" : "Send request"}</span>
                     </button>
                   </div>
                 </form>
@@ -778,15 +778,15 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               }
             >
               <div className="live-chat-card-head">
-                <span className="live-chat-card-num">01 // PING DELIVERED</span>
-                <span className="live-chat-card-pill">RINGING 🔔</span>
+                <span className="live-chat-card-num">01 // REQUEST SENT</span>
+                <span className="live-chat-card-pill">WAITING</span>
               </div>
               <div className="live-chat-waiting-head">
                 <img src={flowersCatGif} alt="Cat holding flowers while waiting" className="live-chat-gif live-chat-gif--lg" />
                 <div>
-                  <h3>Waiting for Abhinav to hop in…</h3>
+                  <h3>Waiting for Abhinav…</h3>
                   <p>
-                    Got you, <strong>{visitorName || "friend"}</strong>. Once he taps accept on Telegram/admin, this flips straight to live chat.
+                    Sent for <strong>{visitorName || "guest"}</strong>. The room opens as soon as Abhinav joins.
                   </p>
                 </div>
               </div>
@@ -844,12 +844,12 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               }
             >
               <div className="live-chat-card-head">
-                <span className="live-chat-card-num">03 // YOUR OPENING RECEIPT</span>
+                <span className="live-chat-card-num">03 // OPENING NOTE</span>
                 <span className="live-chat-card-pill">SENT</span>
               </div>
               <div className="live-chat-opening-preview">
-                <span>Loaded opener</span>
-                <p>{messages.length > 0 ? messages[0].text : "No opening note — pure mystery energy."}</p>
+                <span>Message</span>
+                <p>{messages.length > 0 ? messages[0].text : "No opening message."}</p>
               </div>
             </article>
           </div>
@@ -870,8 +870,8 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               }
             >
               <div className="live-chat-card-head">
-                <span className="live-chat-card-num">01 // ROOM VIBE</span>
-                <span className="live-chat-card-pill">LIVE 🔥</span>
+                <span className="live-chat-card-num">01 // SESSION</span>
+                <span className="live-chat-card-pill">LIVE</span>
               </div>
               <div className="live-chat-room-sidebar-copy">
                 <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-gif live-chat-gif--lg" />
@@ -917,7 +917,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                   {messages.length === 0 ? (
                     <div className="live-chat-empty">
                       <img src={catLikeGif} alt="Cute cat giving a like" className="live-chat-gif live-chat-gif--lg" />
-                      <p>Abhinav hopped in! Drop a message below to kick it off.</p>
+                      <p>Abhinav joined. Send a message below.</p>
                     </div>
                   ) : (
                     messages.map((msg) => (
@@ -935,7 +935,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
 
                   {hostTyping && (
                     <div className="live-chat-typing" aria-live="polite">
-                      Abhinav is cooking a reply…
+                      Abhinav is typing…
                     </div>
                   )}
                   <div ref={messagesEndRef} />
@@ -957,7 +957,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                         void sendMessage();
                       }
                     }}
-                    placeholder="Say sum… (Enter to send)"
+                    placeholder="Write a message… (Enter to send)"
                     maxLength={2000}
                     rows={2}
                     disabled={sending}
@@ -991,22 +991,22 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
               }
             >
               <div className="live-chat-card-head">
-                <span className="live-chat-card-num">01 // THAT&apos;S A WRAP</span>
-                <span className="live-chat-card-pill is-muted">GGS</span>
+                <span className="live-chat-card-num">01 // ENDED</span>
+                <span className="live-chat-card-pill is-muted">CLOSED</span>
               </div>
               <div className="live-chat-waiting-head">
                 <img src={flowersCatGif} alt="Cute cat waving goodbye" className="live-chat-gif live-chat-gif--lg" />
                 <div>
                   <h3>
                     {endReason === "rejected"
-                      ? "Abhinav couldn’t hop in rn."
+                      ? "Abhinav is unavailable right now."
                       : endReason === "expired" || endReason === "timeout"
-                        ? "Timer ran out — all good."
+                        ? "Request timed out."
                         : endReason === "cancelled"
-                          ? "Ping cancelled cleanly."
-                          : "Live chat wrapped up."}
+                          ? "Request cancelled."
+                          : "Live chat ended."}
                   </h3>
-                  <p>Appreciate you stopping by! Run it back anytime or drop an email.</p>
+                  <p>Thanks for reaching out. Start another chat anytime or send an email.</p>
                 </div>
               </div>
               <div className="live-chat-form-actions">
@@ -1014,7 +1014,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                   Close
                 </button>
                 <button type="button" className="live-chat-primary-btn" onClick={resetToForm}>
-                  Run it back ↻
+                  Start again ↻
                 </button>
               </div>
             </article>
@@ -1033,7 +1033,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
             >
               <div className="live-chat-card-head">
                 <span className="live-chat-card-num">
-                  {messages.length > 0 ? "02 // RECEIPTS" : "02 // KEEP IN TOUCH"}
+                  {messages.length > 0 ? "02 // TRANSCRIPT" : "02 // EMAIL"}
                 </span>
                 <span className="live-chat-card-pill">
                   {messages.length > 0 ? `${messages.length} MSGS` : "EMAIL"}
@@ -1055,7 +1055,7 @@ const LiveChatModal = ({ isOpen, onClose, onSessionBadgeChange }: LiveChatModalP
                 </div>
               ) : (
                 <div className="live-chat-unavailable-box">
-                  <p>Want to leave a longer pitch or attach links? Slide straight to Gmail:</p>
+                  <p>Send a longer message or attachment via email:</p>
                   <a
                     href="mailto:avhinaaw@gmail.com?subject=Hey%20Abhinav!"
                     className="live-chat-primary-btn"

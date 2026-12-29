@@ -992,6 +992,21 @@
 }
 
 @media (max-width: 780px) {
+  .live-chat-messages {
+    min-height: 170px;
+    max-height: min(44dvh, 340px);
+  }
+
+  .live-chat-burst-topbar {
+    flex-wrap: wrap;
+    border-radius: 1.25rem;
+    padding: 0.72rem 0.85rem;
+  }
+
+  .live-chat-topbar-actions {
+    margin-left: auto;
+  }
+
   .live-chat-cards-grid--form,
   .live-chat-cards-grid--waiting,
   .live-chat-cards-grid--room,

@@ -49,10 +49,9 @@ const ProjectsShowcase = () => {
   const metricsRef = useRef<DeckMetrics | null>(null);
   const activeIndexRef = useRef(0);
   const activeFloatRef = useRef(-1.08);
-  const isCompleteRef = useRef(false);
+  const swipeRef = useRef<{ active: boolean; pointerId: number; startX: number; startY: number } | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
 
   const total = Project.length;
 
@@ -144,12 +143,6 @@ const ProjectsShowcase = () => {
         activeIndexRef.current = nextActive;
         setActiveIndex(nextActive);
       }
-
-      const nextComplete = progress >= 0.985;
-      if (nextComplete !== isCompleteRef.current) {
-        isCompleteRef.current = nextComplete;
-        setIsComplete(nextComplete);
-      }
     },
     [total],
   );
@@ -237,6 +230,48 @@ const ProjectsShowcase = () => {
     smoothScrollTo(targetScrollY, { duration: 1.0 });
   };
 
+  const handleViewportPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    swipeRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+  };
+
+  const handleViewportPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    swipeRef.current = null;
+    if (!swipe || !swipe.active || swipe.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - swipe.startX;
+    const dy = event.clientY - swipe.startY;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+
+    if (dx < 0) {
+      scrollToProject(activeFloatRef.current < -0.25 ? 0 : activeIndex + 1);
+    } else {
+      scrollToProject(activeIndex - 1);
+    }
+  };
+
+  const handleViewportPointerCancel = () => {
+    swipeRef.current = null;
+  };
+
+  const handleSectionKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select")) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollToProject(activeFloatRef.current < -0.25 ? 0 : activeIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollToProject(activeIndex - 1);
+    }
+  };
+
   const formattedCurrent = String(activeIndex + 1).padStart(2, "0");
   const formattedTotal = String(total).padStart(2, "0");
 
@@ -247,6 +282,7 @@ const ProjectsShowcase = () => {
       aria-labelledby="projects-section-title"
       className="projects-section mt-6"
       style={{ "--project-count": total } as React.CSSProperties}
+      onKeyDown={handleSectionKeyDown}
     >
       <div ref={stickyRef} className="projects-sticky-stage">
         <div className="projects-section-head">
@@ -286,7 +322,13 @@ const ProjectsShowcase = () => {
           </div>
         </div>
 
-        <div ref={viewportRef} className="projects-deck-viewport">
+        <div
+          ref={viewportRef}
+          className="projects-deck-viewport"
+          onPointerDown={handleViewportPointerDown}
+          onPointerUp={handleViewportPointerUp}
+          onPointerCancel={handleViewportPointerCancel}
+        >
           <div className="projects-deck-stage">
             {Project.map((project, index) => (
               <div

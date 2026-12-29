@@ -35,10 +35,10 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
 
   const moodCat =
     progress >= 100
-      ? { src: happySpinCatGif, alt: "Happy spinning cat celebrating 100% skills tracked", label: "100% CERTIFIED!" }
+      ? { src: happySpinCatGif, alt: "Happy spinning cat", label: "ALL TRACKED" }
       : progress >= 50
-        ? { src: catThumbsUpGif, alt: "Cat giving thumbs up", label: "RESPECTABLE" }
-        : { src: glaringCatGif, alt: "Cat glaring suspiciously", label: "ONLY THIS MUCH? SUS" };
+        ? { src: catThumbsUpGif, alt: "Cat giving thumbs up", label: "HALFWAY" }
+        : { src: glaringCatGif, alt: "Cat glaring", label: "EXPLORING" };
 
   return (
     <section className="spidey-tracker spidey-tracker--poster" aria-labelledby="spidey-tracker-title">
@@ -94,9 +94,6 @@ const SpideyTracker = ({ activeSkillId, trackedSkillIds, onSelectSkill }: Spidey
           />
 
           <div className="spidey-poster-bottombar">
-            <span className="spidey-poster-meta-tag">
-              DRAG TO ORBIT · CLICK RIBBON TO CYCLE
-            </span>
             <div className="spidey-poster-arrows">
               <button
                 type="button"

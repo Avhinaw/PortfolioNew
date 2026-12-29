@@ -19,7 +19,6 @@ import sampleMusic from "./assets/never-gonna-meow-you-up.mp3";
 import happySpinCatGif from "./assets/gifs/хаппи-happy-cat.gif";
 import loveCatGif from "./assets/gifs/elgatitolover-elgatitoloves.gif";
 import whiskersCatGif from "./assets/gifs/whiskers-mr-whiskers.gif";
-import CatCouncil from "./Components/CatCouncil";
 import {
   defaultThemeStyle,
   getRandomThemeStyle,
@@ -255,7 +254,7 @@ const PortfolioApp = () => {
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.02, rootMargin: "0px 0px -16px 0px" },
     );
 
     targets.forEach((el) => observer.observe(el));
@@ -466,8 +465,6 @@ const PortfolioApp = () => {
             onSelectSkill={selectSkill}
           />
         </div>
-
-        <CatCouncil />
 
         <section id="hire-me" className="hire-me-banner reveal-section" aria-labelledby="hire-me-title">
           <div className="hire-me-media" data-scroll data-scroll-speed="0.05">

@@ -803,8 +803,14 @@
 
 @media (max-width: 780px) {
   .video-call-launcher {
-    right: 1rem;
-    bottom: 1rem;
+    right: 0.85rem;
+    bottom: calc(0.85rem + env(safe-area-inset-bottom));
+  }
+
+  .video-call-burst-topbar {
+    flex-wrap: wrap;
+    border-radius: 1.25rem;
+    padding: 0.72rem 0.85rem;
   }
 
   .video-call-cards-grid {

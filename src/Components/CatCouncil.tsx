@@ -22,72 +22,72 @@ const councilCats: CatMember[] = [
   {
     id: "typing",
     src: typingFastGif,
-    role: "3AM HOTFIX",
-    caption: "pushing straight to main",
-    reaction: "420 WPM!",
+    role: "TYPING",
+    caption: "fast hands",
+    reaction: "TAP",
   },
   {
     id: "glaring",
     src: glaringCatGif,
-    role: "PR REVIEWER",
-    caption: "saw your console.log(1)",
-    reaction: "FIX IT.",
+    role: "STARING",
+    caption: "quiet focus",
+    reaction: "HMM",
   },
   {
     id: "crunchy",
     src: crunchyCatGif,
-    role: "RAM EATER",
-    caption: "chrome tab #47 tastes crisp",
-    reaction: "CRUNCH!",
+    role: "SNACK",
+    caption: "crunch break",
+    reaction: "CRUNCH",
   },
   {
     id: "thumbs",
     src: catThumbsUpGif,
-    role: "LGTM BOT",
-    caption: "didn't read diff, approved",
-    reaction: "APPROVED!",
+    role: "APPROVE",
+    caption: "good to go",
+    reaction: "OK",
   },
   {
     id: "beatbox",
     src: beatboxingCatGif,
-    role: "STANDUP DJ",
-    caption: "mic unmuted by mistake",
-    reaction: "BOOM TSS",
+    role: "AUDIO",
+    caption: "on beat",
+    reaction: "PLAY",
   },
   {
     id: "like",
     src: catLikeGif,
-    role: "HYPE CREW",
-    caption: "dropping a free like",
-    reaction: "+1 VIBE",
+    role: "LIKED",
+    caption: "approved",
+    reaction: "+1",
   },
   {
     id: "flowers",
     src: catFlowersGif,
-    role: "CLIENT OPS",
-    caption: "pls merge this PR",
-    reaction: "THANK U!",
+    role: "FLOWERS",
+    caption: "for you",
+    reaction: "THANKS",
   },
   {
     id: "cute",
     src: catCuteGif,
-    role: "INTERN",
-    caption: "happy to be in prod",
-    reaction: "MEOW :3",
+    role: "CHILL",
+    caption: "taking it slow",
+    reaction: "MEOW",
   },
   {
     id: "whiskers",
     src: whiskersCatGif,
-    role: "DEVTOOLS",
-    caption: "watching u inspect element",
-    reaction: "I SEE U",
+    role: "WATCHING",
+    caption: "keeping an eye out",
+    reaction: "HI",
   },
   {
     id: "happi",
     src: happySpinCatGif,
-    role: "CI PASSED",
-    caption: "zero errors on first try",
-    reaction: "HAPPI!!",
+    role: "HAPPY",
+    caption: "spinning around",
+    reaction: "YAY",
   },
 ];
 
@@ -95,7 +95,7 @@ const CatCouncil = () => {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [poppedId, setPoppedId] = useState<string | null>(null);
 
-  const boopCat = (id: string) => {
+  const patCat = (id: string) => {
     setCounts((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
     setPoppedId(id);
     window.setTimeout(() => {
@@ -103,7 +103,7 @@ const CatCouncil = () => {
     }, 650);
   };
 
-  const boopAll = () => {
+  const patAll = () => {
     setCounts((prev) => {
       const next = { ...prev };
       councilCats.forEach((cat) => {
@@ -117,18 +117,17 @@ const CatCouncil = () => {
     }, 650);
   };
 
-  const totalBoops = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const totalPats = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
   return (
     <section className="cat-council reveal-section" aria-labelledby="cat-council-title">
       <div className="cat-council-heading">
         <div>
-          <h2 id="cat-council-title">They reviewed the site</h2>
-          <p className="cat-council-sub">Click any cat to boop them (or pet the entire engineering team).</p>
+          <h2 id="cat-council-title">Cat council</h2>
         </div>
-        <button type="button" className="cat-council-pet-btn" onClick={boopAll}>
-          <span>PET ALL CATS</span>
-          <strong>{totalBoops} BOOPS</strong>
+        <button type="button" className="cat-council-pet-btn" onClick={patAll}>
+          <span>PET ALL</span>
+          <strong>{totalPats}</strong>
         </button>
       </div>
 
@@ -141,8 +140,8 @@ const CatCouncil = () => {
               key={cat.id}
               type="button"
               className={`cat-council-card ${isPopped ? "is-popped" : ""}`}
-              onClick={() => boopCat(cat.id)}
-              aria-label={`${cat.role}: ${cat.caption}. Booped ${count} times.`}
+              onClick={() => patCat(cat.id)}
+              aria-label={`${cat.role}: ${cat.caption}. Clicked ${count} times.`}
             >
               {isPopped && <span className="cat-council-pop">{cat.reaction}</span>}
               <div className="cat-council-media">

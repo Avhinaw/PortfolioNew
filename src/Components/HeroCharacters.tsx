@@ -616,7 +616,11 @@ const HeroCharacters = () => {
     const handleGlobalClick = (event: MouseEvent) => {
       if (event.clientX <= 0 && event.clientY <= 0) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest(".hero-playground, [role='dialog'], .app-wheel-backdrop, .video-call-modal-backdrop")) {
+      if (
+        target?.closest(
+          ".hero-playground, [role='dialog'], .app-wheel-backdrop, .video-call-modal-backdrop, .live-chat-backdrop, .workflow-cards-backdrop, .workflow-image-viewer-backdrop, .ai-modal-backdrop, .mini-app-modal-backdrop, .todo-modal-backdrop, .game-modal-backdrop, .feature-modal-backdrop, .floating-header-layer, .video-call-launcher",
+        )
+      ) {
         return;
       }
 
