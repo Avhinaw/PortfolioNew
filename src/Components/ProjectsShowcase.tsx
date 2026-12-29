@@ -303,6 +303,7 @@ const ProjectsShowcase = () => {
                   title={project.title}
                   desc={project.description}
                   img={project.image}
+                  hoverImg={project.hoverImage}
                   github={project.github}
                   site={project.site}
                 />
