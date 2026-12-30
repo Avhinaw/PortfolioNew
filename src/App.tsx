@@ -509,11 +509,7 @@ const PortfolioApp = () => {
             <span>{themeToast}</span>
           </div>
         )}
-        <Intro
-          themeStyle={themeStyle}
-          onThemeStyleChange={randomizeThemeStyle}
-          onOpenAi={() => setIsAiOpen(true)}
-        />
+        <Intro onOpenAi={() => setIsAiOpen(true)} />
         <VideoCallWidget />
         <ProjectsShowcase />
 

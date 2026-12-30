@@ -272,9 +272,6 @@ const ProjectsShowcase = () => {
     }
   };
 
-  const formattedCurrent = String(activeIndex + 1).padStart(2, "0");
-  const formattedTotal = String(total).padStart(2, "0");
-
   return (
     <section
       ref={sectionRef}

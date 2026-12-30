@@ -816,14 +816,6 @@ const WorkflowShowcase = () => {
       ? (sectionRef.current?.closest(".portfolio-shell") ?? document.body)
       : null;
 
-  const activeWorkflow = workflows[hud.activeIndex] ?? workflows[0];
-  const hudStatusText =
-    hud.phase === "absorbed"
-      ? `${workflows.length}/${workflows.length} COMPLETE`
-      : hud.phase === "sucking"
-        ? `0${hud.activeIndex + 1}/0${workflows.length} · ${activeWorkflow.shortLabel.toUpperCase()}`
-        : `0${hud.activeIndex + 1}/0${workflows.length} · ${activeWorkflow.shortLabel.toUpperCase()}`;
-
   return (
     <section ref={sectionRef} id="workflows" className="workflow-showcase workflow-runway" aria-label="Workflow showcase">
       <div ref={stickyRef} className="workflow-sticky-stage">

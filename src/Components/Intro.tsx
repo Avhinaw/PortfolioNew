@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { FaLinkedin, FaGithub } from "react-icons/fa6";
 import { SiMailtrap, SiGoogledocs } from "react-icons/si";
-import { MdArrowOutward, MdAutoAwesome, MdBolt, MdPublic } from "react-icons/md";
+import { MdArrowOutward, MdAutoAwesome, MdPublic } from "react-icons/md";
 import HeroCharacters from "./HeroCharacters";
 import resoluteLogo from "../assets/resolute_solutions.jpg";
-import {
-  getThemeStyleLabel,
-  type ThemeStyleId,
-} from "../data/ThemeStyle";
 import beatboxingCatGif from "../assets/gifs/beatboxing-cat-cat.gif";
 import catCuteGif from "../assets/gifs/cat-cute.gif";
 import catFlowersGif from "../assets/gifs/cat-flowers-cat-flower.gif";
@@ -23,8 +19,6 @@ import whiskersCatGif from "../assets/gifs/whiskers-mr-whiskers.gif";
 import happySpinCatGif from "../assets/gifs/хаппи-happy-cat.gif";
 
 type IntroProps = {
-  themeStyle: ThemeStyleId;
-  onThemeStyleChange: () => void;
   onOpenAi: () => void;
 };
 
@@ -71,11 +65,8 @@ const marqueeItems = [
 ];
 
 const Intro = ({
-  themeStyle,
-  onThemeStyleChange,
   onOpenAi,
 }: IntroProps) => {
-  const activeStyleLabel = getThemeStyleLabel(themeStyle);
 
   const [isHoveringText, setIsHoveringText] = useState(false);
   const [activeGifIdx, setActiveGifIdx] = useState(0);

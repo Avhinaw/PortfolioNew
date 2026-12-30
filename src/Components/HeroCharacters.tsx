@@ -1125,32 +1125,6 @@ const HeroCharacters = () => {
     emitSparks(actor.x, actor.y - 52, nextMove === "lungi" ? "LUNGI!" : "BUMP!", ["♪", "♫", "✦"]);
   };
 
-  const triggerDanceParty = () => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const firstMove = actorsRef.current[0].danceMove === "lungi" ? "bump" : "lungi";
-
-    actorsRef.current.forEach((actor, idx) => {
-      actor.state = "dance";
-      actor.danceMove = firstMove;
-      actor.dancePhase = idx * 0.6;
-      actor.hopVz = 165;
-      actor.vx = 0;
-      actor.vy = 0;
-      actor.timer = 3.2;
-      const quotes = characters[idx].danceQuotes[firstMove];
-      showBubble(idx as 0 | 1, quotes[Math.floor(Math.random() * quotes.length)], 2200);
-    });
-
-    emitSparks(
-      rect.width * 0.5,
-      rect.height * 0.45,
-      firstMove === "lungi" ? "LUNGI DANCE!" : "BUMP MODE!",
-      ["♪", "♫", "✦"],
-    );
-  };
-
   const handleNodeClick = (nodeIdx: number) => {
     const stage = stageRef.current;
     if (!stage) return;
