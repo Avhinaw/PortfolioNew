@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import faceOne from "../assets/charaters/img1.webp";
 import faceTwo from "../assets/charaters/img2.webp";
-import danceVideo from "../assets/charaters/viedd.mp4";
 
 type NodeItem = {
   id: string;
@@ -276,8 +275,6 @@ const HeroCharacters = () => {
   const [globalSparks, setGlobalSparks] = useState<Spark[]>([]);
   const [hitNodeId, setHitNodeId] = useState<string | null>(null);
   const [isDancing, setIsDancing] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleTimersRef = useRef<[number | undefined, number | undefined]>([undefined, undefined]);
   const excursionBubbleTimerRef = useRef<number | undefined>(undefined);
   const sparkIdRef = useRef(0);
@@ -353,227 +350,6 @@ const HeroCharacters = () => {
       setGlobalSparks((prev) => prev.filter((s) => !ids.has(s.id)));
     }, 620);
   };
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.defaultMuted = true;
-    v.muted = true;
-    v.pause();
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    if (!video || !canvas) return;
-
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
-
-    let rafId = 0;
-    let lastDrawAt = 0;
-    let lastVideoTime = -1;
-    let bufSize = 0;
-    let visited = new Uint8Array(0);
-    let queue = new Int32Array(0);
-
-    const renderCutoutFrame = (force = false) => {
-      if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return;
-      if (!force && video.currentTime === lastVideoTime) return;
-      lastVideoTime = video.currentTime;
-
-      const cw = 180;
-      const ch = Math.max(120, Math.round((cw * video.videoHeight) / video.videoWidth));
-      if (canvas.width !== cw || canvas.height !== ch) {
-        canvas.width = cw;
-        canvas.height = ch;
-      }
-
-      const total = cw * ch;
-      if (bufSize !== total) {
-        bufSize = total;
-        visited = new Uint8Array(total);
-        queue = new Int32Array(total);
-      } else {
-        visited.fill(0);
-      }
-
-      ctx.drawImage(video, 0, 0, cw, ch);
-      const img = ctx.getImageData(0, 0, cw, ch);
-      const d = img.data;
-
-      let head = 0;
-      let tail = 0;
-      const threshold = 28;
-
-      const trySeed = (idx: number) => {
-        if (visited[idx]) return;
-        const o = idx * 4;
-        if (Math.max(d[o], d[o + 1], d[o + 2]) <= threshold) {
-          visited[idx] = 1;
-          queue[tail++] = idx;
-        }
-      };
-
-      // Seed flood-fill from all 4 outer edges so dark hair/pants inside silhouette stay opaque
-      for (let x = 0; x < cw; x++) {
-        trySeed(x);
-        trySeed((ch - 1) * cw + x);
-      }
-      for (let y = 0; y < ch; y++) {
-        trySeed(y * cw);
-        trySeed(y * cw + (cw - 1));
-      }
-
-      while (head < tail) {
-        const idx = queue[head++];
-        const o = idx * 4;
-        d[o + 3] = 0;
-
-        const x = idx % cw;
-        const y = (idx - x) / cw;
-
-        if (x > 0) trySeed(idx - 1);
-        if (x < cw - 1) trySeed(idx + 1);
-        if (y > 0) trySeed(idx - cw);
-        if (y < ch - 1) trySeed(idx + cw);
-      }
-
-      // Clear pure-black enclosed pockets (e.g. under bent arms) & small bottom-left prop corner
-      for (let y = 0; y < ch; y++) {
-        const row = y * cw;
-        for (let x = 0; x < cw; x++) {
-          const idx = row + x;
-          if (visited[idx]) continue;
-          const o = idx * 4;
-          const maxCh = Math.max(d[o], d[o + 1], d[o + 2]);
-          if (maxCh <= 8 || (y > ch * 0.93 && x < cw * 0.24)) {
-            visited[idx] = 1;
-            d[o + 3] = 0;
-          }
-        }
-      }
-
-      // Soften 1px silhouette edge against dark compression halo + feather bottom edge
-      const bottomFadeStart = Math.floor(ch * 0.95);
-      for (let y = 1; y < ch - 1; y++) {
-        const row = y * cw;
-        for (let x = 1; x < cw - 1; x++) {
-          const idx = row + x;
-          if (visited[idx]) continue;
-          const o = idx * 4;
-          if (
-            visited[idx - 1] ||
-            visited[idx + 1] ||
-            visited[idx - cw] ||
-            visited[idx + cw]
-          ) {
-            const maxCh = Math.max(d[o], d[o + 1], d[o + 2]);
-            if (maxCh < 58) {
-              d[o + 3] = Math.max(0, Math.min(255, Math.round((maxCh - 18) * 6.5)));
-            }
-          }
-          if (y >= bottomFadeStart) {
-            const fade = 1 - (y - bottomFadeStart) / Math.max(1, ch - bottomFadeStart);
-            d[o + 3] = Math.round(d[o + 3] * fade);
-          }
-        }
-      }
-
-      ctx.putImageData(img, 0, 0);
-    };
-
-    let isInViewport = true;
-    let isHalfBuffered = false;
-
-    const getBufferedFraction = () => {
-      const duration = video.duration;
-      if (!Number.isFinite(duration) || duration <= 0 || video.buffered.length === 0) {
-        return 0;
-      }
-      let maxBufferedEnd = 0;
-      let totalBuffered = 0;
-      for (let i = 0; i < video.buffered.length; i += 1) {
-        const start = video.buffered.start(i);
-        const end = video.buffered.end(i);
-        totalBuffered += Math.max(0, end - start);
-        if (start <= video.currentTime + 0.5) {
-          maxBufferedEnd = Math.max(maxBufferedEnd, end);
-        }
-      }
-      return Math.min(1, Math.max(maxBufferedEnd, totalBuffered) / duration);
-    };
-
-    const loop = (now: number) => {
-      rafId = 0;
-      if (!isInViewport || !isHalfBuffered) return;
-      if (now - lastDrawAt >= 32) {
-        lastDrawAt = now;
-        renderCutoutFrame();
-      }
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    const startLoop = () => {
-      if (!rafId && isInViewport && isHalfBuffered) {
-        rafId = window.requestAnimationFrame(loop);
-      }
-    };
-
-    const stopLoop = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    };
-
-    const syncPlayback = () => {
-      if (!isHalfBuffered && getBufferedFraction() >= 0.5) {
-        isHalfBuffered = true;
-      }
-      if (isInViewport && isHalfBuffered) {
-        void video.play().catch(() => { });
-        startLoop();
-      } else {
-        video.pause();
-        stopLoop();
-      }
-    };
-
-    const onLoadedData = () => {
-      renderCutoutFrame(true);
-      syncPlayback();
-    };
-
-    video.addEventListener("loadedmetadata", syncPlayback);
-    video.addEventListener("loadeddata", onLoadedData);
-    video.addEventListener("progress", syncPlayback);
-    video.addEventListener("canplay", syncPlayback);
-    video.addEventListener("canplaythrough", syncPlayback);
-
-    const observer =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-          ([entry]) => {
-            isInViewport = entry.isIntersecting;
-            syncPlayback();
-          },
-          { rootMargin: "140px 0px" },
-        )
-        : null;
-
-    observer?.observe(canvas);
-    syncPlayback();
-    return () => {
-      observer?.disconnect();
-      stopLoop();
-      video.removeEventListener("loadedmetadata", syncPlayback);
-      video.removeEventListener("loadeddata", onLoadedData);
-      video.removeEventListener("progress", syncPlayback);
-      video.removeEventListener("canplay", syncPlayback);
-      video.removeEventListener("canplaythrough", syncPlayback);
-    };
-  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -1173,25 +949,6 @@ const HeroCharacters = () => {
         aria-label="Interactive mini miners playground — click anywhere on the site to call a character over"
       >
         <div ref={stageRef} className="hero-playground-stage" onClick={handleStageClick}>
-          <video
-            ref={videoRef}
-            src={danceVideo}
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="hero-irl-video-source"
-            aria-hidden="true"
-          />
-
-          <div className="hero-irl-cutout-wrap" aria-hidden="true">
-            <canvas
-              ref={canvasRef}
-              className="hero-irl-cutout"
-              aria-label="Abhinav dancing with transparent background"
-            />
-          </div>
-
           {mineNodes.map((node, nodeIdx) => (
             <button
               key={node.id}
