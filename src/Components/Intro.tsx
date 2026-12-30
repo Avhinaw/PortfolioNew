@@ -309,7 +309,7 @@ const Intro = ({
               <MdArrowOutward className="intro-social-arrow" aria-hidden="true" />
             </a>
             <a
-              href="https://drive.google.com/file/d/1TyevSrtqwozTGnyo1FLJQhrcgQcMLyZP/view?usp=sharing"
+              href="https://drive.google.com/file/d/12e2DdWyl6hEKpbzsx3V4RCqMdUgW1rvA/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
               className="intro-social-chip intro-social-chip--accent shery-magnet"
