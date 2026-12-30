@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MdClose, MdOpenInNew, MdSearch } from "react-icons/md";
 import { useBlackholeValue } from "../hooks/useBlackholePresence";
 import Project from "../data/Project";
+import { skillMapNodes } from "../data/SkillMap";
 import { featureSuggestions, type FeatureSuggestionId } from "../data/FeatureSuggestion";
 
 type FeatureActionModalProps = {
@@ -72,7 +73,7 @@ const FeatureActionModal = ({
           </>
         );
       case "skills":
-        return <div className="feature-tag-cloud">{["React", "TypeScript", "JavaScript", "Tailwind", "GSAP", "Web3", "Responsive UI", "Motion Design", "Vite", "Git"].map((skill) => <span key={skill}>{skill}</span>)}</div>;
+        return <div className="feature-tag-cloud">{skillMapNodes.map((skill) => <span key={skill.id}>{skill.label}</span>)}</div>;
       case "availability":
         return <div className="feature-status-card"><span className="feature-status-dot" /><div><strong>Open to selected opportunities</strong><p>Available for frontend, motion, and product interface work.</p></div></div>;
       case "contact":

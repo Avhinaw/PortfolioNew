@@ -51,7 +51,7 @@ const MiniAppModal = ({ app, onClose }: MiniAppModalProps) => {
     if (renderedApp === "signal") {
       return (
         <div className="mini-signal-app">
-          <div className="mini-signal-summary"><MdRadar aria-hidden="true" /><div><strong>Skill signal online</strong><span>10 nodes are broadcasting from the tracker.</span></div></div>
+          <div className="mini-signal-summary"><MdRadar aria-hidden="true" /><div><strong>Skill signal online</strong><span>{skillMapNodes.length} nodes are broadcasting from the tracker.</span></div></div>
           <div className="mini-signal-list">{groupStats.map((item) => <div key={item.group}><span>{item.group}<small>{item.count} nodes</small></span><strong>{item.average}%</strong><i><b style={{ width: `${item.average}%` }} /></i></div>)}</div>
         </div>
       );

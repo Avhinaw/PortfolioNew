@@ -52,8 +52,8 @@ const availabilityToastKey = "portfolio-availability-toast-shown";
 const PortfolioApp = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-  const loadingStartedAtRef = useRef(performance.now());
-  const loadingTimeoutRef = useRef<number | undefined>(undefined);
+  const musicInteractedRef = useRef(false);
+  const cleanupMusicAutoplayRef = useRef<(() => void) | null>(null);
   const availabilityToastTimeoutRef = useRef<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [availabilityToast, setAvailabilityToast] = useState<string | null>(null);
@@ -101,9 +101,6 @@ const PortfolioApp = () => {
     const audioContext = audioContextRef.current;
 
     return () => {
-      if (loadingTimeoutRef.current) {
-        window.clearTimeout(loadingTimeoutRef.current);
-      }
       if (availabilityToastTimeoutRef.current) {
         window.clearTimeout(availabilityToastTimeoutRef.current);
       }
@@ -111,6 +108,71 @@ const PortfolioApp = () => {
       void audioContext?.close();
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const detachListeners = () => {
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+      window.removeEventListener("keydown", handleFirstInteraction);
+      cleanupMusicAutoplayRef.current = null;
+    };
+
+    const tryStartMusic = async () => {
+      const audio = audioRef.current;
+      if (!audio || musicInteractedRef.current || cancelled) return;
+
+      try {
+        await audio.play();
+        if (cancelled) return;
+        musicInteractedRef.current = true;
+        setIsMusicPlaying(true);
+        detachListeners();
+      } catch {
+        // Browser blocked unmuted autoplay; keep waiting for a valid user gesture.
+      }
+    };
+
+    function handleFirstInteraction(event: Event) {
+      if (musicInteractedRef.current) {
+        detachListeners();
+        return;
+      }
+      if (
+        event.type === "pointerdown" &&
+        (event.target as Element | null)?.closest(".music-side-toggle")
+      ) {
+        return;
+      }
+      void tryStartMusic();
+    }
+
+    cleanupMusicAutoplayRef.current = detachListeners;
+    window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
+    window.addEventListener("keydown", handleFirstInteraction, { passive: true });
+
+    return () => {
+      cancelled = true;
+      detachListeners();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isLoading || musicInteractedRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    void audio.play().then(
+      () => {
+        musicInteractedRef.current = true;
+        setIsMusicPlaying(true);
+        cleanupMusicAutoplayRef.current?.();
+      },
+      () => {
+        // Autoplay blocked; first-interaction listener will start music on click/key.
+      },
+    );
+  }, [isLoading]);
 
   useEffect(() => {
     let cancelled = false;
@@ -308,6 +370,9 @@ const PortfolioApp = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
+    musicInteractedRef.current = true;
+    cleanupMusicAutoplayRef.current?.();
+
     if (isMusicPlaying) {
       audio.pause();
       setIsMusicPlaying(false);
@@ -323,11 +388,7 @@ const PortfolioApp = () => {
   };
 
   const completeLoading = () => {
-    const elapsed = performance.now() - loadingStartedAtRef.current;
-    const remaining = Math.max(0, 1200 - elapsed);
-    loadingTimeoutRef.current = window.setTimeout(() => {
-      setIsLoading(false);
-    }, remaining);
+    setIsLoading(false);
   };
 
   const selectThemeStyle = (nextStyle: ThemeStyleId) => {

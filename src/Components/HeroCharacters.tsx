@@ -359,7 +359,7 @@ const HeroCharacters = () => {
     if (!v) return;
     v.defaultMuted = true;
     v.muted = true;
-    void v.play().catch(() => { });
+    v.pause();
   }, []);
 
   useEffect(() => {
@@ -483,14 +483,30 @@ const HeroCharacters = () => {
       ctx.putImageData(img, 0, 0);
     };
 
-    const onLoadedData = () => renderCutoutFrame(true);
-    video.addEventListener("loadeddata", onLoadedData);
-
     let isInViewport = true;
+    let isHalfBuffered = false;
+
+    const getBufferedFraction = () => {
+      const duration = video.duration;
+      if (!Number.isFinite(duration) || duration <= 0 || video.buffered.length === 0) {
+        return 0;
+      }
+      let maxBufferedEnd = 0;
+      let totalBuffered = 0;
+      for (let i = 0; i < video.buffered.length; i += 1) {
+        const start = video.buffered.start(i);
+        const end = video.buffered.end(i);
+        totalBuffered += Math.max(0, end - start);
+        if (start <= video.currentTime + 0.5) {
+          maxBufferedEnd = Math.max(maxBufferedEnd, end);
+        }
+      }
+      return Math.min(1, Math.max(maxBufferedEnd, totalBuffered) / duration);
+    };
 
     const loop = (now: number) => {
       rafId = 0;
-      if (!isInViewport) return;
+      if (!isInViewport || !isHalfBuffered) return;
       if (now - lastDrawAt >= 32) {
         lastDrawAt = now;
         renderCutoutFrame();
@@ -499,37 +515,63 @@ const HeroCharacters = () => {
     };
 
     const startLoop = () => {
-      if (!rafId && isInViewport) {
+      if (!rafId && isInViewport && isHalfBuffered) {
         rafId = window.requestAnimationFrame(loop);
       }
     };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const syncPlayback = () => {
+      if (!isHalfBuffered && getBufferedFraction() >= 0.5) {
+        isHalfBuffered = true;
+      }
+      if (isInViewport && isHalfBuffered) {
+        void video.play().catch(() => { });
+        startLoop();
+      } else {
+        video.pause();
+        stopLoop();
+      }
+    };
+
+    const onLoadedData = () => {
+      renderCutoutFrame(true);
+      syncPlayback();
+    };
+
+    video.addEventListener("loadedmetadata", syncPlayback);
+    video.addEventListener("loadeddata", onLoadedData);
+    video.addEventListener("progress", syncPlayback);
+    video.addEventListener("canplay", syncPlayback);
+    video.addEventListener("canplaythrough", syncPlayback);
 
     const observer =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
           ([entry]) => {
             isInViewport = entry.isIntersecting;
-            if (isInViewport) {
-              void video.play().catch(() => { });
-              startLoop();
-            } else {
-              video.pause();
-              if (rafId) {
-                window.cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-            }
+            syncPlayback();
           },
           { rootMargin: "140px 0px" },
         )
         : null;
 
     observer?.observe(canvas);
-    startLoop();
+    syncPlayback();
     return () => {
       observer?.disconnect();
-      if (rafId) window.cancelAnimationFrame(rafId);
+      stopLoop();
+      video.removeEventListener("loadedmetadata", syncPlayback);
       video.removeEventListener("loadeddata", onLoadedData);
+      video.removeEventListener("progress", syncPlayback);
+      video.removeEventListener("canplay", syncPlayback);
+      video.removeEventListener("canplaythrough", syncPlayback);
     };
   }, []);
 
@@ -1156,24 +1198,10 @@ const HeroCharacters = () => {
         className={`hero-playground ${isDancing ? "is-dancing" : ""}`}
         aria-label="Interactive mini miners playground — click anywhere on the site to call a character over"
       >
-        <div className="hero-playground-topbar">
-          <div className="hero-playground-actions">
-            <button
-              type="button"
-              className="hero-dance-btn"
-              onClick={triggerDanceParty}
-              aria-label="Trigger Lungi or Bump dance break for both characters"
-            >
-              <span>♪ LUNGI / BUMP</span>
-            </button>
-          </div>
-        </div>
-
         <div ref={stageRef} className="hero-playground-stage" onClick={handleStageClick}>
           <video
             ref={videoRef}
             src={danceVideo}
-            autoPlay
             loop
             muted
             playsInline

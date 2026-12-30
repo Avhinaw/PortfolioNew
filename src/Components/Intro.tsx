@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FaLinkedin, FaGithub } from "react-icons/fa6";
 import { SiMailtrap, SiGoogledocs } from "react-icons/si";
-import { MdArrowOutward, MdAutoAwesome, MdBolt } from "react-icons/md";
+import { MdArrowOutward, MdAutoAwesome, MdBolt, MdPublic } from "react-icons/md";
 import HeroCharacters from "./HeroCharacters";
 import resoluteLogo from "../assets/resolute_solutions.jpg";
 import {
@@ -228,17 +228,12 @@ const Intro = ({
                 className="h-5 w-5 rounded-full object-contain"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={onThemeStyleChange}
-              className="intro-suit-pill"
-              aria-label={`Active suit ${activeStyleLabel}. Click to swap theme`}
-            >
-              <MdBolt aria-hidden="true" />
-              <span>SUIT // {activeStyleLabel}</span>
-              <small>SWAP ↻</small>
-            </button>
+            <div className="intro-status-pill">
+              <MdPublic aria-hidden="true" className="text-[var(--accent)]" />
+              <span className="intro-status-copy">
+                Available Anywhere, <strong>Remote</strong>
+              </span>
+            </div>
           </div>
 
           <div
@@ -247,10 +242,6 @@ const Intro = ({
             onPointerMove={handleHeadlinePointerMove}
             onPointerLeave={handleHeadlinePointerLeave}
           >
-            <p className="intro-eyebrow">
-              <span>BLR, IN</span>
-            </p>
-
             <h1 className="intro-title">
               <span className="intro-line-mask">
                 <span className="intro-line" style={{ "--line-delay": "0ms" } as React.CSSProperties}>

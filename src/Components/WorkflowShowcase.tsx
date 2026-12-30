@@ -838,16 +838,6 @@ const WorkflowShowcase = () => {
             <span ref={rightWordRef} className="workflow-backdrop-pair is-right">OW</span>
           </div>
 
-          <header className="workflow-bh-hud">
-            <div className="workflow-bh-hud-left">
-              <span className="workflow-bh-kicker">WORKFLOWS</span>
-              <span className={`workflow-bh-status is-${hud.phase}`}>
-                <i aria-hidden="true" />
-                {hudStatusText}
-              </span>
-            </div>
-          </header>
-
           <div className="workflow-converge-stage">
             {workflows.map((workflow, index) => (
               <button

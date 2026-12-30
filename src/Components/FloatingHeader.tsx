@@ -138,7 +138,6 @@ const FloatingHeader = ({
       {isMusicPlaying && (
         <div className={`music-cat-sticker ${isDocked ? "is-docked" : ""}`} aria-hidden="true">
           <img src={beatboxingCatGif} alt="" />
-          <span>PLAYING</span>
         </div>
       )}
     </div>

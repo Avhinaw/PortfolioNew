@@ -19,34 +19,84 @@ const RIBBON_STYLES: RibbonStyle[] = [
     bg: "#ff1487",
     fg: "#0a0a10",
     edge: "#ff7bc0",
-    skillIds: ["react", "typescript", "javascript", "tailwind", "responsive"],
+    skillIds: [
+      "react",
+      "typescript",
+      "javascript",
+      "redux",
+      "html",
+      "tailwind",
+      "threejs",
+      "webgl",
+      "gsap",
+      "motion",
+      "dart",
+      "flutter",
+      "responsive",
+    ],
+  },
+  {
+    id: "backend",
+    bg: "#00e5ff",
+    fg: "#06131a",
+    edge: "#8df5ff",
+    skillIds: [
+      "node",
+      "express",
+      "python",
+      "sql",
+      "rest-apis",
+      "json",
+      "integrations",
+      "authentication",
+    ],
   },
   {
     id: "ai",
     bg: "#5833ff",
     fg: "#ffffff",
     edge: "#9b85ff",
-    skillIds: ["ai", "openai", "rag", "langchain", "huggingface", "python"],
+    skillIds: [
+      "ai",
+      "langchain",
+      "rag",
+      "n8n",
+      "ai-integrations",
+      "system-design",
+      "scalable-architecture",
+      "ai-prompting",
+      "openai",
+      "huggingface",
+    ],
   },
   {
-    id: "motion",
-    bg: "#ccff1a",
-    fg: "#090a10",
-    edge: "#ebff9c",
-    skillIds: ["webgl", "motion", "gsap", "web3", "vite"],
-  },
-  {
-    id: "systems",
+    id: "devops",
     bg: "#f4f6fb",
     fg: "#090a10",
     edge: "#ffffff",
-    skillIds: ["node", "devops", "n8n", "ghl", "git", "wordpress"],
+    skillIds: [
+      "devops",
+      "git",
+      "vite",
+      "postman",
+      "wordpress",
+      "ghl",
+      "notion",
+      "testing-debugging",
+    ],
+  },
+  {
+    id: "web3",
+    bg: "#ccff1a",
+    fg: "#090a10",
+    edge: "#ebff9c",
+    skillIds: ["web3", "blockchain", "aeo-seo", "responsive-web"],
   },
 ];
 
 function createRibbonTexture(style: RibbonStyle, skillById: Map<string, SkillNode>) {
   const canvas = document.createElement("canvas");
-  canvas.width = 2048;
+  canvas.width = 4096;
   canvas.height = 148;
   const ctx = canvas.getContext("2d");
 
@@ -64,7 +114,7 @@ function createRibbonTexture(style: RibbonStyle, skillById: Map<string, SkillNod
     const unit = `${labels}   ✦   `;
 
     ctx.fillStyle = style.fg;
-    ctx.font = "900 60px 'Space Grotesk', 'Inter', system-ui, sans-serif";
+    ctx.font = "900 54px 'Space Grotesk', 'Inter', system-ui, sans-serif";
     ctx.textBaseline = "middle";
 
     const measured = Math.max(260, ctx.measureText(unit).width);
@@ -84,7 +134,7 @@ function createRibbonTexture(style: RibbonStyle, skillById: Map<string, SkillNod
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.repeat.set(2, 1);
+  texture.repeat.set(1, 1);
   texture.anisotropy = 8;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -346,9 +396,10 @@ const SkillRibbons3D = ({
     const orbitGroup = new THREE.Group();
     const orbitSpecs = [
       { rx: 3.15, rz: 2.25, hw: 0.24, yWave: 0.34, tx: 0.34, tz: -0.22, uvSpeed: 0.14, spin: 0.18 },
-      { rx: 2.7, rz: 2.55, hw: 0.22, yWave: 0.26, tx: -0.44, tz: 0.36, uvSpeed: -0.11, spin: -0.14 },
+      { rx: 2.7, rz: 2.55, hw: 0.21, yWave: 0.26, tx: -0.44, tz: 0.36, uvSpeed: -0.11, spin: -0.14 },
       { rx: 2.35, rz: 1.95, hw: 0.19, yWave: 0.18, tx: 0.18, tz: 0.58, uvSpeed: 0.17, spin: 0.22 },
       { rx: 3.4, rz: 2.65, hw: 0.18, yWave: 0.42, tx: -0.24, tz: -0.52, uvSpeed: -0.13, spin: -0.12 },
+      { rx: 2.9, rz: 2.85, hw: 0.17, yWave: 0.3, tx: 0.52, tz: -0.34, uvSpeed: 0.15, spin: 0.15 },
     ];
 
     orbitSpecs.forEach((spec, i) => {
@@ -387,15 +438,17 @@ const SkillRibbons3D = ({
     // 2. HELIX FORMATION (Night Run / Wake Up Call coiling 3D spiral ribbons)
     const helixGroup = new THREE.Group();
     const helixSpecs = [
-      { r: 2.25, pitch: 1.9, turns: 1.9, hw: 0.24, phase: 0, uvSpeed: 0.16, spin: 0.26 },
-      { r: 2.05, pitch: 1.9, turns: 1.9, hw: 0.22, phase: Math.PI * 0.72, uvSpeed: -0.14, spin: 0.26 },
-      { r: 2.45, pitch: 1.95, turns: 1.7, hw: 0.19, phase: Math.PI * 1.38, uvSpeed: 0.12, spin: 0.22 },
+      { r: 2.25, pitch: 1.9, turns: 1.9, hw: 0.23, phase: 0, uvSpeed: 0.16, spin: 0.26 },
+      { r: 2.05, pitch: 1.9, turns: 1.9, hw: 0.2, phase: Math.PI * 0.4, uvSpeed: -0.14, spin: 0.26 },
+      { r: 2.45, pitch: 1.95, turns: 1.75, hw: 0.19, phase: Math.PI * 0.8, uvSpeed: 0.12, spin: 0.22 },
+      { r: 2.15, pitch: 1.9, turns: 1.8, hw: 0.18, phase: Math.PI * 1.2, uvSpeed: -0.15, spin: 0.24 },
+      { r: 2.35, pitch: 1.95, turns: 1.7, hw: 0.17, phase: Math.PI * 1.6, uvSpeed: 0.13, spin: 0.2 },
     ];
 
     helixSpecs.forEach((spec, i) => {
       const style = RIBBON_STYLES[i];
       const { mat, texture } = createMaterial(style);
-      texture.repeat.set(3, 1);
+      texture.repeat.set(1.5, 1);
 
       const geo = buildParametricRibbonGeometry(160, spec.hw, false, (u) => {
         const s = u - 0.5;
@@ -434,10 +487,11 @@ const SkillRibbons3D = ({
     // 3. CHAIN FORMATION (Chain Reaction interlocking kinetic rings across the stage)
     const chainGroup = new THREE.Group();
     const chainSpecs = [
-      { cx: -2.35, r: 0.98, hw: 0.19, tx: 0.55, tz: 0.28, uvSpeed: 0.18, spin: 0.24 },
-      { cx: -0.78, r: 1.05, hw: 0.21, tx: -0.62, tz: -0.22, uvSpeed: -0.16, spin: -0.24 },
-      { cx: 0.78, r: 1.05, hw: 0.21, tx: 0.58, tz: -0.26, uvSpeed: 0.16, spin: 0.24 },
-      { cx: 2.35, r: 0.98, hw: 0.19, tx: -0.55, tz: 0.24, uvSpeed: -0.18, spin: -0.24 },
+      { cx: -2.6, r: 0.88, hw: 0.18, tx: 0.55, tz: 0.28, uvSpeed: 0.18, spin: 0.24 },
+      { cx: -1.3, r: 0.94, hw: 0.19, tx: -0.62, tz: -0.22, uvSpeed: -0.16, spin: -0.24 },
+      { cx: 0, r: 0.98, hw: 0.2, tx: 0.58, tz: -0.26, uvSpeed: 0.16, spin: 0.24 },
+      { cx: 1.3, r: 0.94, hw: 0.19, tx: -0.58, tz: 0.22, uvSpeed: -0.16, spin: -0.24 },
+      { cx: 2.6, r: 0.88, hw: 0.18, tx: 0.55, tz: -0.24, uvSpeed: 0.18, spin: 0.24 },
     ];
 
     chainSpecs.forEach((spec, i) => {

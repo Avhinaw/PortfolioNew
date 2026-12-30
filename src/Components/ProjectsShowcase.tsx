@@ -298,9 +298,6 @@ const ProjectsShowcase = () => {
           </div>
 
           <div className="projects-section-controls" aria-label="Project carousel controls">
-            <span className="projects-count-pill">
-              {formattedCurrent} / {formattedTotal} DROPS
-            </span>
             <button
               type="button"
               aria-label="Previous project"
