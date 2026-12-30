@@ -536,8 +536,11 @@ const SkillRibbons3D = ({
     const updateSize = () => {
       const width = Math.max(240, container.clientWidth);
       const height = Math.max(240, container.clientHeight);
-      camera.aspect = width / height;
-      camera.position.z = width < 520 ? 10.4 : width < 760 ? 9.1 : 8.0;
+      const aspect = width / height;
+      const minZForWidth =
+        3.9 / (Math.tan(THREE.MathUtils.degToRad(20)) * Math.max(0.55, aspect));
+      camera.aspect = aspect;
+      camera.position.z = Math.max(8.0, Math.min(13.5, minZForWidth));
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };

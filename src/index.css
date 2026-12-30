@@ -222,6 +222,10 @@ a {
   align-items: center;
 }
 
+.intro-left-col {
+  min-width: 0;
+}
+
 @media (min-width: 1024px) {
   .intro-stage-grid {
     grid-template-columns: minmax(0, 1.35fr) minmax(19rem, 0.85fr);
@@ -3117,6 +3121,7 @@ body.todo-modal-open {
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: clamp(1.1rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 3.25rem);
+  padding-bottom: max(clamp(1.1rem, 3vw, 2.25rem), env(safe-area-inset-bottom));
   overflow: hidden;
   color: var(--ink);
   background: var(--page-bg);
@@ -3184,13 +3189,14 @@ body.todo-modal-open {
 
 .loading-screen-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.4rem 1rem;
   padding-bottom: 0.9rem;
   color: var(--muted-ink);
   font-family: 'DM Mono', monospace;
-  font-size: 0.68rem;
+  font-size: clamp(0.56rem, 2.2vw, 0.68rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
@@ -3225,7 +3231,7 @@ body.todo-modal-open {
   display: flex;
   flex-direction: column;
   font-family: 'Syne', sans-serif;
-  font-size: clamp(2.8rem, 9.5vw, 7.6rem);
+  font-size: clamp(1.95rem, 8.6vw, 7.6rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -3293,7 +3299,7 @@ body.todo-modal-open {
 .loading-screen-counter {
   color: var(--ink);
   font-family: 'Syne', sans-serif;
-  font-size: clamp(3.4rem, 10vw, 8rem);
+  font-size: clamp(2.5rem, 10vw, 8rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 0.84;
@@ -3623,6 +3629,10 @@ html.has-web-cursor * {
 @media (max-width: 960px) {
   .spidey-poster-grid {
     grid-template-columns: 1fr;
+  }
+
+  .spidey-tracker-detail {
+    min-height: auto;
   }
 }
 
@@ -10289,6 +10299,7 @@ body.ai-modal-open {
   .intro-meta-row {
     gap: 0.5rem;
     margin-bottom: 1.1rem;
+    padding-right: 3.75rem;
   }
 
   .intro-status-pill,
@@ -10322,14 +10333,19 @@ body.ai-modal-open {
     height: 11.4rem;
   }
 
+  .music-cat-sticker {
+    top: 4.2rem;
+    right: 0.5rem;
+  }
+
   .music-cat-sticker.is-docked {
     top: 0.65rem;
     right: 4.55rem;
   }
 
   .music-cat-sticker img {
-    width: 3.6rem;
-    height: 4.3rem;
+    width: 3.35rem;
+    height: 3.95rem;
   }
 
   .projects-sticky-stage {
@@ -10411,6 +10427,16 @@ body.ai-modal-open {
     justify-content: center;
   }
 
+  .hire-me-actions {
+    width: 100%;
+  }
+
+  .hire-me-primary,
+  .hire-me-secondary {
+    flex: 1 1 8.5rem;
+    justify-content: center;
+  }
+
   .ai-modal,
   .todo-modal,
   .mini-app-modal {
@@ -10420,6 +10446,20 @@ body.ai-modal-open {
 }
 
 @media (max-width: 420px) {
+  .intro-status-pill,
+  .intro-suit-pill {
+    border-radius: 1rem;
+  }
+
+  .intro-status-copy {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .loading-screen-bottombar {
+    gap: 0.85rem;
+  }
+
   .hero-irl-cutout-wrap {
     width: 5.8rem;
     height: 9.8rem;
